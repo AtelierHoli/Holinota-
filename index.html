@@ -437,6 +437,37 @@ button:active{opacity:1;transform:scale(.97)}
 .clock-enter-zone{flex:none;margin-top:0;padding:14px 0 10px}
 .clock-enter{min-height:52px}
 .clock-foot{flex:none;gap:10px;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+
+/* ===== schedule + hours ===== */
+.week-nav{display:flex;align-items:center;gap:10px;margin:0 0 14px}
+.week-nav .wk-btn{width:44px;height:44px;border-radius:50%;background:var(--card);border:.5px solid var(--sep);
+  box-shadow:var(--shadow);font-size:20px;font-weight:600;color:var(--blue);flex:none}
+.week-nav .wk-btn:disabled{opacity:.35}
+.week-nav select{flex:1;text-align:center;font-weight:700}
+.tt-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:22px}
+.tt{min-width:660px;width:100%;border-collapse:separate;border-spacing:0;background:var(--card);font-size:13px}
+.tt th,.tt td{border-bottom:.5px solid var(--sep);border-right:.5px solid var(--sep);padding:8px;vertical-align:top;text-align:left}
+.tt th:last-child,.tt td:last-child{border-right:0}
+.tt tr:last-child td{border-bottom:0}
+.tt thead th{text-align:center;font-size:14px;padding:10px 6px;background:var(--card2)}
+.tt thead th.today-col{color:var(--blue)}
+.tt thead th small{display:block;color:var(--sub);font-size:12px;font-weight:600;margin-top:2px}
+.tt td.slot{width:64px;text-align:center;color:var(--sub);font-weight:700;background:var(--card2);vertical-align:middle;white-space:nowrap}
+.tt td.today-col{background:rgba(0,113,227,.05)}
+.tt-cell{border-radius:12px;background:rgba(0,113,227,.10);padding:8px;min-height:64px}
+.tt-cell+.tt-cell{margin-top:6px}
+.tt-cell b{display:block;font-size:14px;line-height:1.3}
+.tt-cell span{display:block;color:var(--sub);font-size:12px;line-height:1.45;margin-top:2px}
+.tt-empty{min-height:64px}
+.stat-table{width:100%;border-collapse:collapse;font-size:15px}
+.stat-table th,.stat-table td{padding:11px 14px;border-bottom:.5px solid var(--sep);text-align:left}
+.stat-table th{color:var(--sub);font-size:13px;font-weight:700}
+.stat-table td.num,.stat-table th.num{text-align:right;font-variant-numeric:tabular-nums}
+.stat-table tr:last-child td{border-bottom:0}
+.stat-table tr.total td{font-weight:700;background:var(--card2)}
+.today-slots{font-size:15px;color:var(--sub);margin:-8px 0 18px;line-height:1.55}
+.today-slots b{color:var(--text)}
+.clock-count small{display:block;font-size:13px;color:var(--blue);font-weight:700;margin-top:3px;line-height:1.4}
 </style>
 </head>
 <body>
@@ -476,6 +507,10 @@ button:active{opacity:1;transform:scale(.97)}
   <button type="button" data-tab="today" class="on">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
     今天
+  </button>
+  <button type="button" data-tab="schedule">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M9 9v12M15 9v12M3 15h18"/></svg>
+    课表
   </button>
   <button type="button" data-tab="import">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
@@ -531,6 +566,10 @@ var adjustLessonId = "";  // timetable slot picked for adjusting
 var adjustSearch = "";
 var adjustPeriod = "";    // picked 节次 (timeLabel value)
 var adjustDate = ""; var adjustLoc = "";
+var schedWeek = 0;        // 0 = current week
+var statMode = "week";    // week | date
+var statFromWeek = 0, statToWeek = 0, statFromDate = "", statToDate = "";
+var templateFile = null;  // {name, buf} 课时统计模板, memory only
 
 /* ============ lessons / occurrences ============ */
 function norm(s){return String(s||"").replace(/\s+/g,"");}
@@ -577,10 +616,51 @@ function getClass(id){for(var i=0;i<state.classes.length;i++) if(state.classes[i
 /* 节次: 一二节/三四节/五六节/七八节/九十节 */
 var CN_NUM=["","一","二","三","四","五","六","七","八","九","十","十一","十二"];
 function periodPairLabel(start){return (CN_NUM[start]||start)+(CN_NUM[start+1]||(start+1))+"节";}
+var CN_VAL={"一":1,"二":2,"三":3,"四":4,"五":5,"六":6,"七":7,"八":8,"九":9,"十":10,"十一":11,"十二":12};
+function cnVal(x){ return /^\d+$/.test(x) ? +x : (CN_VAL[x]||0); }
+/* 认节次写法: 3-4节 / 第3-4节 / 3,4节 / 3、4节 / 三四节 / 三到四节 / 三四五六节(四节连上)
+   / 第3节 / 三节 / [3-4] / 整格写的 3-4、三四、上午三四 */
+function parsePeriod(str){
+  var t=String(str==null?"":str).trim();
+  if(!t) return null;
+  var TOK="(\\d{1,2}|十一|十二|[一二三四五六七八九十])";
+  function ok(a,b){ a=cnVal(a); b=cnVal(b);
+    return (a>=1 && b>=a && b<=12 && b-a<=7) ? {start:a,end:b} : null; }
+  var m;
+  /* 四节连上: 三四五六节 */
+  m=t.match(/([一二三四五六七八九])([二三四五六七八九十])([三四五六七八九十])([四五六七八九十])\s*节/);
+  if(m){ var r4=ok(m[1],m[4]);
+    if(r4 && cnVal(m[2])===r4.start+1 && cnVal(m[3])===r4.start+2) return r4; }
+  /* 范围带节: 3-4节 / 第3-4节 / 3,4节 / 三到四节 */
+  m=t.match(new RegExp("第?\\s*"+TOK+"\\s*[-~—至到,，、]\\s*"+TOK+"\\s*节"));
+  if(m){ var r=ok(m[1],m[2]); if(r) return r; }
+  /* 中文连写带节: 三四节 / 九十节 / 十一十二节 */
+  m=t.match(/(十一|十二|[一二三四五六七八九十])(十一|十二|[一二三四五六七八九十])\s*节/);
+  if(m && cnVal(m[2])>cnVal(m[1])){ var r2=ok(m[1],m[2]); if(r2) return r2; }
+  /* 单节: 第3节 / 3节 / 三节 (不认"第3周") */
+  m=t.match(new RegExp("第\\s*"+TOK+"\\s*节"));
+  if(m){ var r3=ok(m[1],m[1]); if(r3) return r3; }
+  m=t.match(new RegExp("(?:^|[^\\d周])"+TOK+"\\s*节"));
+  if(m){ var r5=ok(m[1],m[1]); if(r5) return r5; }
+  /* 括号里写节次: [3-4] (3-4) 【3,4】 */
+  m=t.match(/[\[\(【]\s*(\d{1,2})\s*[-~—,，、]\s*(\d{1,2})\s*[\]\)】]/);
+  if(m){ var r6=ok(m[1],m[2]); if(r6) return r6; }
+  /* 整格就是节次栏: 3-4 / 3,4 / 三四 / 上午三四 / 下午5-6 */
+  var bare=t.replace(/^(上午|下午|晚上|晚间)\s*/,"").replace(/^第\s*/,"");
+  m=bare.match(/^\[?\(?\s*(\d{1,2})\s*[-~—,，、]\s*(\d{1,2})\s*\]?\)?$/);
+  if(m){ var r7=ok(m[1],m[2]); if(r7) return r7; }
+  m=bare.match(/^(十一|十二|[一二三四五六七八九十])(十一|十二|[一二三四五六七八九十])$/);
+  if(m && cnVal(m[2])>cnVal(m[1])){ var r8=ok(m[1],m[2]); if(r8) return r8; }
+  return null;
+}
+function periodLabelOf(p){
+  if(!p) return "";
+  return p.start===p.end ? "第"+p.start+"节" : p.start+"-"+p.end+"节";
+}
 function periodStartOf(timeLabel){
   var t=String(timeLabel||"");
-  var sec=t.match(/(\d+)\s*[-~—]\s*(\d+)\s*节/); if(sec) return +sec[1]%2?+sec[1]:+sec[1]-1;
-  var sec1=t.match(/第\s*(\d+)\s*节/); if(sec1) return +sec1[1]%2?+sec1[1]:+sec1[1]-1;
+  var p=parsePeriod(t);
+  if(p) return p.start%2 ? p.start : p.start-1;
   var clock=t.match(/(\d{1,2})[:：](\d{2})/);
   if(clock){var h=+clock[1]+(+clock[2])/60;
     if(h<10) return 1; if(h<12.5) return 3; if(h<15) return 5; if(h<18) return 7; return 9;}
@@ -605,6 +685,42 @@ function slotLabelOf(timeLabel){
 function lessonSlotLabel(L){
   return ["周"+WEEK_NAMES[(L.weekday||1)%7]+" "+slotLabelOf(L.timeLabel),L.location]
     .filter(function(x){return x && x.trim();}).join(" · ");
+}
+function periodRangeOf(timeLabel){
+  var t=String(timeLabel||"");
+  var p=parsePeriod(t);
+  if(p) return p;
+  var start=periodStartOf(t);
+  if(!start) return null;
+  return {start:start, end:start+1}; /* 只写了钟点时间,按两节连堂算 */
+}
+function hoursOf(timeLabel){
+  var r=periodRangeOf(timeLabel);
+  return r?Math.max(1,r.end-r.start+1):2;
+}
+function slotRangeLabel(timeLabel){
+  var r=periodRangeOf(timeLabel);
+  if(!r) return timeLabel||"";
+  if(r.end===r.start) return (CN_NUM[r.start]||r.start)+"节";
+  if(r.end===r.start+1) return periodPairLabel(r.start);
+  return (CN_NUM[r.start]||r.start)+"到"+(CN_NUM[r.end]||r.end)+"节";
+}
+function dayPartOf(o){
+  var r=periodRangeOf(o.timeLabel);
+  if(r) return r.start<=4?"am":(r.start<=8?"pm":"eve");
+  var m=String(o.timeLabel||"").match(/(\d{1,2})\s*[:：]/);
+  if(m) return +m[1]<12?"am":(+m[1]<18?"pm":"eve");
+  return "unknown";
+}
+/* 上午一二节、三四节 / 下午五六节 — for cover + today preview */
+function daySlotsSummary(todays){
+  var parts={am:[],pm:[],eve:[],unknown:[]}, counts={am:0,pm:0,eve:0,unknown:0};
+  todays.forEach(function(o){
+    var part=dayPartOf(o); counts[part]++;
+    var label=slotRangeLabel(o.timeLabel);
+    if(label && parts[part].indexOf(label)<0) parts[part].push(label);
+  });
+  return {parts:parts, counts:counts};
 }
 /* move saved records with an adjusted lesson so marks are not lost */
 function migrateRecords(lessonId, fromDates, toDate, newCourse, newTime, newLoc){
@@ -755,7 +871,10 @@ function parseXlsx(buf){
     sheetNames.forEach(function(sn){
       var doc=new DOMParser().parseFromString(xmlText(files[sn]),"text/xml");
       var rowEls=doc.getElementsByTagName("row");
+      var sheetStart=allRows.length;
       for(var i=0;i<rowEls.length;i++){
+        var rNum=parseInt(rowEls[i].getAttribute("r"),10);
+        if(rNum) while(allRows.length<sheetStart+rNum-1) allRows.push([]);
         var cells=[], cEls=rowEls[i].getElementsByTagName("c");
         for(var j=0;j<cEls.length;j++){
           var c=cEls[j], ref=c.getAttribute("r")||"", col=0, m=ref.match(/^([A-Z]+)/);
@@ -770,11 +889,12 @@ function parseXlsx(buf){
           cells[col]=String(val).trim();
         }
         for(var x=0;x<cells.length;x++) if(cells[x]==null) cells[x]="";
-        if(cells.some(function(c){return c!=="";})) allRows.push(cells);
+        allRows.push(cells);
       }
       allRows.push([]);
     });
-    return allRows.filter(function(r,i){return r.length|| (i>0&&i<allRows.length-1);});
+    while(allRows.length && !allRows[allRows.length-1].some(function(c){return c!=="";})) allRows.pop();
+    return allRows;
   });
 }
 function readFileRows(file){
@@ -789,16 +909,23 @@ function readFileRows(file){
 /* ============ parse timetable ============ */
 function parseWeeks(s){
   s=String(s||"");
-  var weeks=[], m;
-  var range=s.match(/(\d+)\s*[-~—至]\s*(\d+)\s*周/);
-  if(range){for(var i=+range[1];i<=+range[2];i++) weeks.push(i);}
-  else{
-    var list=s.match(/([\d,\s、]+)周/);
-    if(list) list[1].split(/[,\s、]+/).forEach(function(x){if(x)weeks.push(+x);});
+  var odd=/单周|单数周|[(（]单[)）]/.test(s), even=/双周|双数周|[(（]双[)）]/.test(s);
+  var seg=null;
+  var wm=s.match(/((?:\d+\s*[-~—至]\s*\d+|\d+)(?:\s*[,，、]\s*(?:\d+\s*[-~—至]\s*\d+|\d+))*)\s*周/);
+  if(wm) seg=wm[1]; /* 只认紧贴"周"前面的数字,教室号不算周次 */
+  else if(/^\s*第?[\d,，、\s\-~—至]+$/.test(s)) seg=s; /* 周次栏整格写 1-16 */
+  var weeks=[];
+  if(seg!=null){
+    var rest=seg.replace(/(\d+)\s*[-~—至]\s*(\d+)/g,function(_,a,b){
+      for(var i=+a;i<=+b && i<=30;i++) if(i>=1) weeks.push(i);
+      return " ";
+    });
+    (rest.match(/\d+/g)||[]).forEach(function(x){ var n=+x; if(n>=1&&n<=30) weeks.push(n); });
   }
-  if(/单周/.test(s)) weeks=weeks.filter(function(w){return w%2===1;});
-  if(/双周/.test(s)) weeks=weeks.filter(function(w){return w%2===0;});
-  if(!weeks.length){for(var j=1;j<=18;j++) weeks.push(j);}
+  weeks=weeks.filter(function(w,i){return weeks.indexOf(w)===i;}).sort(function(a,b){return a-b;});
+  if(!weeks.length){ for(var j=1;j<=18;j++) weeks.push(j); }
+  if(odd && !even) weeks=weeks.filter(function(w){return w%2===1;});
+  if(even && !odd) weeks=weeks.filter(function(w){return w%2===0;});
   return weeks;
 }
 function weeksLabel(weeks){
@@ -808,21 +935,19 @@ function weeksLabel(weeks){
 }
 function parseWeekday(s){
   s=String(s||"");
-  var m=s.match(/(?:星期|周)([一二三四五六日天1-7])/);
+  var m=s.match(/(?:星期|礼拜|周)([一二三四五六日天1-7])/);
   if(!m) return 0;
   var map={"一":1,"二":2,"三":3,"四":4,"五":5,"六":6,"日":7,"天":7};
   return map[m[1]]||+m[1]||0;
 }
 function parseTimeLabel(s){
   s=String(s||"").trim();
+  var p=parsePeriod(s);
+  if(p) return periodLabelOf(p);
   var t=s.match(/(\d{1,2})[:：](\d{2})\s*[-~—至]\s*(\d{1,2})[:：](\d{2})/);
   if(t) return pad(+t[1])+":"+t[2]+"-"+pad(+t[3])+":"+t[4];
   var one=s.match(/(\d{1,2})[:：](\d{2})/);
   if(one) return pad(+one[1])+":"+one[2];
-  var sec=s.match(/(\d+)\s*[-~—]\s*(\d+)\s*节/);
-  if(sec) return sec[1]+"-"+sec[2]+"节";
-  var sec1=s.match(/第\s*(\d+)\s*节/);
-  if(sec1) return "第"+sec1[1]+"节";
   var num=parseFloat(s);
   if(!isNaN(num)&&num>0&&num<1){var mins=Math.round(num*24*60);return pad(Math.floor(mins/60))+":"+pad(mins%60);}
   return s;
@@ -835,8 +960,15 @@ function parseCellLesson(text, weekday, timeLabel){
   var weeks=parseWeeks(joined);
   var classM=joined.match(/([^\s,，;；]*班)/);
   var locM=joined.match(/([^\s,，;；]*(?:楼|教室|实训室|实验室|操场)[^\s,，;；]*)/);
-  var course=lines[0]||"";
-  course=course.replace(/[（(][^）)]*周[^）)]*[）)]/g,"").replace(/\d+\s*[-~—]\s*\d+\s*周/g,"").trim();
+  var courseLines=lines.filter(function(l){
+    return !/^(星期|礼拜|周)[一二三四五六日天1-7]$/.test(l) && !(parsePeriod(l) && l.length<=8);
+  });
+  var course=courseLines[0]||"";
+  course=course.replace(/[（(][^）)]*周[^）)]*[）)]/g,"").replace(/\d+\s*[-~—]\s*\d+\s*周/g,"")
+    .replace(/第?\s*(\d{1,2}|[一二三四五六七八九十]+)\s*[-~—,，、]\s*(\d{1,2}|[一二三四五六七八九十]+)\s*节/g,"")
+    .replace(/(星期|礼拜|周)[一二三四五六日天1-7]/g,"").trim();
+  if(classM && course!==classM[1]) course=course.replace(classM[1],"").trim();
+  if(locM && course!==locM[1]) course=course.replace(locM[1],"").trim();
   if(!course || /^(备注|说明|合计)/.test(course)) return null;
   return {id:uid("L"), course:course, className:classM?classM[1]:"", weekday:weekday,
     timeLabel:parseTimeLabel(timeLabel)||parseTimeLabel(joined), location:locM?locM[1]:"",
@@ -844,16 +976,34 @@ function parseCellLesson(text, weekday, timeLabel){
 }
 function parseTimetable(rows){
   var lessons=[], i, j;
-  /* grid format: weekday columns */
+  function headerWeekday(c){
+    c=String(c||"").trim();
+    var w=parseWeekday(c); if(w) return w;
+    var bare={"一":1,"二":2,"三":3,"四":4,"五":5,"六":6,"日":7,"天":7};
+    if(bare[c]) return bare[c];
+    var en={mon:1,tue:2,wed:3,thu:4,fri:5,sat:6,sun:7};
+    return en[c.slice(0,3).toLowerCase()]||0;
+  }
+  /* grid format: weekday columns, 节次栏在左边(可有上午/下午列,节次列位置不限) */
   var headerIdx=-1, weekdayCols={};
   for(i=0;i<Math.min(rows.length,12);i++){
     var cols={};
-    (rows[i]||[]).forEach(function(c,idx){var w=parseWeekday(c); if(w && /星期|周/.test(c)) cols[idx]=w;});
+    (rows[i]||[]).forEach(function(c,idx){var w=headerWeekday(c); if(w) cols[idx]=w;});
     if(Object.keys(cols).length>=3){headerIdx=i;weekdayCols=cols;break;}
   }
   if(headerIdx>=0){
+    var firstWd=Math.min.apply(null,Object.keys(weekdayCols).map(Number));
+    var lastPeriod="";
     for(i=headerIdx+1;i<rows.length;i++){
-      var row=rows[i]||[], timeLabel=row[0]||"";
+      var row=rows[i]||[];
+      var left=row.slice(0,firstWd).map(function(c){return String(c||"").trim();}).filter(Boolean).join(" ");
+      var p=parsePeriod(left);
+      var timeLabel=p?periodLabelOf(p):parseTimeLabel(left);
+      if(!p && !/\d{1,2}[:：]\d{2}/.test(left)) timeLabel="";
+      var hasLesson=Object.keys(weekdayCols).some(function(idx){return String(row[+idx]||"").trim();});
+      if(timeLabel) lastPeriod=timeLabel;
+      else if(hasLesson && lastPeriod) timeLabel=lastPeriod; /* 节次格合并时沿用上一行 */
+      if(!hasLesson) continue;
       Object.keys(weekdayCols).forEach(function(idx){
         var cell=row[+idx];
         if(cell){var L=parseCellLesson(cell, weekdayCols[idx], timeLabel); if(L) lessons.push(L);}
@@ -861,10 +1011,33 @@ function parseTimetable(rows){
     }
     if(lessons.length) return dedupeLessons(lessons);
   }
+  /* transposed grid: 节次是列,星期是行 */
+  for(i=0;i<Math.min(rows.length,12);i++){
+    var periodCols={};
+    (rows[i]||[]).forEach(function(c,idx){
+      var pp=parsePeriod(c);
+      if(pp && String(c).trim().length<=10) periodCols[idx]=periodLabelOf(pp);
+    });
+    if(Object.keys(periodCols).length>=2){
+      for(j=i+1;j<rows.length;j++){
+        var r2=rows[j]||[], wd2=0;
+        r2.forEach(function(c,idx){ if(!wd2 && periodCols[idx]==null) wd2=headerWeekday(c); });
+        if(!wd2) continue;
+        Object.keys(periodCols).forEach(function(idx){
+          var cell=r2[+idx];
+          if(cell){var L=parseCellLesson(cell, wd2, periodCols[idx]); if(L) lessons.push(L);}
+        });
+      }
+      if(lessons.length) return dedupeLessons(lessons);
+      break;
+    }
+  }
   /* list format: header row */
   var colMap=null, startRow=0;
-  var keys={course:["课程名称","课程","科目"], className:["教学班","上课班级","班级"], weekday:["星期","周几"],
-    time:["上课时间","时间","节次"], location:["上课地点","地点","教室"], weeks:["周次","周数","上课周"]};
+  var keys={course:["课程名称","课程","科目"], className:["教学班","上课班级","班级"],
+    weekday:["星期几","上课星期","星期","周几"],
+    time:["上课节次","节次","上课时间","时间","时段"], location:["上课地点","地点","教室"],
+    weeks:["周次","周数","上课周"]};
   for(i=0;i<Math.min(rows.length,12);i++){
     var map={}, hits=0;
     (rows[i]||[]).forEach(function(c,idx){
@@ -878,13 +1051,21 @@ function parseTimetable(rows){
     for(i=startRow;i<rows.length;i++){
       var r=rows[i]||[], course=String(r[colMap.course]||"").trim();
       if(!course || /^(备注|说明|合计|课程)/.test(course)) continue;
+      var rowText=r.map(function(c){return String(c||"");}).join(" ");
       var wd=colMap.weekday!=null?parseWeekday(r[colMap.weekday]):0;
-      if(!wd && colMap.time!=null) wd=parseWeekday(r[colMap.time]);
-      var wkText=colMap.weeks!=null?r[colMap.weeks]:"";
+      if(!wd) wd=parseWeekday(rowText);
+      var timeText=colMap.time!=null?String(r[colMap.time]||""):"";
+      var timeLabel=parseTimeLabel(timeText);
+      if(!parsePeriod(timeLabel) && !/\d{1,2}[:：]\d{2}/.test(timeLabel)){
+        var rp=parsePeriod(rowText);
+        if(rp) timeLabel=periodLabelOf(rp);
+      }
+      var wkText=colMap.weeks!=null?String(r[colMap.weeks]||""):"";
+      if(!wkText && /周/.test(rowText)) wkText=rowText;
       var weeks=parseWeeks(wkText||course);
       lessons.push({id:uid("L"), course:course.replace(/[（(][^）)]*周[^）)]*[）)]/g,"").trim(),
         className:colMap.className!=null?String(r[colMap.className]||"").trim():"",
-        weekday:wd||1, timeLabel:colMap.time!=null?parseTimeLabel(r[colMap.time]):"",
+        weekday:wd||1, timeLabel:timeLabel,
         location:colMap.location!=null?String(r[colMap.location]||"").trim():"",
         weeks:weeks, weeksLabel:weeksLabel(weeks)});
     }
@@ -1055,6 +1236,13 @@ function renderToday(){
   var todays=occurrences().filter(function(o){return o.date===today;});
   var html='<h1 class="largetitle">'+(now.getMonth()+1)+'月'+now.getDate()+'日 星期'+WEEK_NAMES[now.getDay()]+'</h1>';
   html+='<p class="subtitle">'+(todays.length?("今天 "+todays.length+" 节课"):"今天没有排课")+'</p>';
+  if(todays.length){
+    var ds=daySlotsSummary(todays), bits=[];
+    if(ds.counts.am) bits.push("上午 <b>"+esc(ds.parts.am.join("、")||ds.counts.am+" 节")+"</b>");
+    if(ds.counts.pm) bits.push("下午 <b>"+esc(ds.parts.pm.join("、")||ds.counts.pm+" 节")+"</b>");
+    if(ds.counts.eve) bits.push("晚上 <b>"+esc(ds.parts.eve.join("、")||ds.counts.eve+" 节")+"</b>");
+    if(bits.length) html+='<p class="today-slots">'+bits.join("　")+'</p>';
+  }
 
   if(!state.classes.length && !state.lessons.length){
     html+='<div class="section-title">先导入</div><div class="card"><div class="empty">'+
@@ -1240,7 +1428,7 @@ function renderImport(){
   html+='<div class="field"><label for="firstMonday">第一周的周一是几月几号</label><p class="section-note">选开学第一周任意一天，会自动对齐到周一。</p>'+
     '<input class="input" type="date" id="firstMonday" aria-label="第一周的周一" value="'+esc(state.firstMonday)+'"></div>';
   html+='<button class="btn" data-action="upload-timetable" type="button">上传课表文件</button>';
-  html+='<p class="section-note" style="margin:10px 0 0">支持 Excel（.xlsx）、CSV、TXT 文件</p>';
+  html+='<p class="section-note" style="margin:10px 0 0">支持 Excel（.xlsx）、CSV、TXT 文件，课表里写三四节、五六节这种节次栏也能认</p>';
   if(state.lessons.length){
     html+='<div style="margin-top:14px;border-top:.5px solid var(--sep);padding-top:6px">';
     html+='<div class="list-item" style="padding-left:0;padding-right:0"><div class="row-main">'+
@@ -1410,6 +1598,242 @@ function renderImport(){
   });
 }
 
+/* ============ schedule / hours stats ============ */
+function maxWeek(){
+  var m=1;
+  state.lessons.forEach(function(L){(L.weeks||[]).forEach(function(w){if(w>m)m=w;});});
+  return m;
+}
+function mondayOfWeek(w){
+  var d=parseDate(state.firstMonday);
+  d.setDate(d.getDate()+(w-1)*7);
+  return d;
+}
+function weekOfDate(dateStr){
+  if(!state.firstMonday) return 0;
+  var diff=Math.floor((parseDate(dateStr)-parseDate(state.firstMonday))/86400000);
+  return Math.floor(diff/7)+1;
+}
+function currentWeek(){
+  var w=weekOfDate(todayStr());
+  return Math.min(Math.max(w,1),Math.max(maxWeek(),1));
+}
+function statRangeLabel(){
+  if(statMode==="week") return "第"+statFromWeek+"周到第"+statToWeek+"周";
+  return statFromDate+" 到 "+statToDate;
+}
+function statOccurrences(){
+  return occurrences().filter(function(o){
+    if(statMode==="week"){
+      var w=weekOfDate(o.date); /* 调课按新日期所在的周算 */
+      return w>=statFromWeek && w<=statToWeek;
+    }
+    return o.date>=statFromDate && o.date<=statToDate;
+  });
+}
+function statSummary(){
+  var map={}, order=[];
+  statOccurrences().forEach(function(o){
+    var k=o.course+"|"+(o.className||"");
+    if(!map[k]){map[k]={course:o.course,className:o.className||"",times:0,hours:0};order.push(map[k]);}
+    map[k].times++; map[k].hours+=hoursOf(o.timeLabel);
+  });
+  order.sort(function(a,b){return a.course<b.course?-1:a.course>b.course?1:(a.className<b.className?-1:1);});
+  return order;
+}
+function renderSchedule(){
+  var html='<h1 class="largetitle">课表</h1>';
+  if(!state.lessons.length || !state.firstMonday){
+    html+='<p class="subtitle">先导入课表，这里按周显示。</p>'+
+      '<div class="card"><div class="empty"><button class="btn" data-action="goto-import" type="button">去导入</button></div></div>';
+    $("#view").innerHTML=html; return;
+  }
+  var mw=maxWeek();
+  if(!schedWeek) schedWeek=currentWeek();
+  schedWeek=Math.min(Math.max(schedWeek,1),mw);
+  var monday=mondayOfWeek(schedWeek);
+  var sunday=new Date(monday); sunday.setDate(sunday.getDate()+6);
+  html+='<p class="subtitle">第'+schedWeek+'周 · '+(monday.getMonth()+1)+'月'+monday.getDate()+'日 — '+
+    (sunday.getMonth()+1)+'月'+sunday.getDate()+'日</p>';
+  html+='<div class="week-nav">'+
+    '<button class="wk-btn" data-action="week-prev" type="button" aria-label="上一周"'+(schedWeek<=1?" disabled":"")+'>‹</button>'+
+    '<select class="input" id="schedWeekSel" aria-label="选择周次">'+
+    Array.from({length:mw},function(_,i){return '<option value="'+(i+1)+'"'+(i+1===schedWeek?" selected":"")+'>第'+(i+1)+'周</option>';}).join("")+
+    '</select>'+
+    '<button class="wk-btn" data-action="week-next" type="button" aria-label="下一周"'+(schedWeek>=mw?" disabled":"")+'>›</button></div>';
+
+  var weekOcc=occurrences().filter(function(o){return weekOfDate(o.date)===schedWeek;});
+  var slots=periodSlots();
+  weekOcc.forEach(function(o){
+    var st=periodStartOf(o.timeLabel);
+    if(st && !slots.some(function(x){return x.start===st;}))
+      slots.push({start:st,value:o.timeLabel,label:periodPairLabel(st)});
+  });
+  slots.sort(function(a,b){return a.start-b.start;});
+  var today=todayStr();
+  html+='<div class="card tt-scroll"><table class="tt"><thead><tr><th></th>';
+  for(var d=0;d<7;d++){
+    var day=new Date(monday); day.setDate(day.getDate()+d);
+    var ds=fmtDate(day);
+    html+='<th class="'+(ds===today?"today-col":"")+'">周'+WEEK_NAMES[(d+1)%7]+
+      '<small>'+(day.getMonth()+1)+'/'+day.getDate()+(ds===today?" · 今天":"")+'</small></th>';
+  }
+  html+='</tr></thead><tbody>';
+  slots.forEach(function(slot){
+    html+='<tr><td class="slot">'+esc(slot.label)+'</td>';
+    for(var d2=0;d2<7;d2++){
+      var day2=new Date(monday); day2.setDate(day2.getDate()+d2);
+      var ds2=fmtDate(day2);
+      var cell=weekOcc.filter(function(o){return o.date===ds2 && periodStartOf(o.timeLabel)===slot.start;});
+      html+='<td class="'+(ds2===today?"today-col":"")+'">'+
+        (cell.length?cell.map(function(o){
+          return '<div class="tt-cell"><b>'+esc(o.course)+'</b><span>'+
+            esc([o.className,o.location,o.adjusted?"调课":""].filter(Boolean).join(" · "))+'</span></div>';
+        }).join(""):'<div class="tt-empty"></div>')+'</td>';
+    }
+    html+='</tr>';
+  });
+  html+='</tbody></table></div>';
+  var noSlot=weekOcc.filter(function(o){return !periodStartOf(o.timeLabel);});
+  if(noSlot.length){
+    html+='<div class="section-title">时间未定</div><div class="card">'+noSlot.map(function(o){
+      return '<div class="row"><div class="row-main"><div class="row-title">'+esc(o.course)+'</div>'+
+        '<div class="row-sub">'+esc([dateLabel(o.date),o.className,o.location].filter(Boolean).join(" · "))+'</div></div></div>';
+    }).join("")+'</div>';
+  }
+
+  /* ---- 课时统计 ---- */
+  if(!statFromWeek){statFromWeek=1;statToWeek=mw;}
+  statFromWeek=Math.min(Math.max(statFromWeek,1),mw);
+  statToWeek=Math.min(Math.max(statToWeek,statFromWeek),mw);
+  if(!statFromDate){statFromDate=fmtDate(mondayOfWeek(statFromWeek));
+    var endD=mondayOfWeek(statToWeek); endD.setDate(endD.getDate()+6); statToDate=fmtDate(endD);}
+  html+='<div class="section-title">课时统计</div>';
+  html+='<p class="section-note">按节次算课时：一节 1 课时，两节连堂 2 课时，四节连上 4 课时；调课按新时间算。</p>';
+  html+='<div class="card card-pad">';
+  html+='<div class="seg" role="tablist">'+
+    '<button type="button" data-action="stat-mode" data-mode="week" class="'+(statMode==="week"?"on":"")+'">按周次</button>'+
+    '<button type="button" data-action="stat-mode" data-mode="date" class="'+(statMode==="date"?"on":"")+'">按日期</button></div>';
+  if(statMode==="week"){
+    function weekOpts(sel){return Array.from({length:mw},function(_,i){
+      return '<option value="'+(i+1)+'"'+(i+1===sel?" selected":"")+'>第'+(i+1)+'周</option>';}).join("");}
+    html+='<div class="grid2"><div class="field"><label for="statFromWeek">从</label>'+
+      '<select class="input" id="statFromWeek">'+weekOpts(statFromWeek)+'</select></div>'+
+      '<div class="field"><label for="statToWeek">到</label>'+
+      '<select class="input" id="statToWeek">'+weekOpts(statToWeek)+'</select></div></div>';
+  }else{
+    html+='<div class="grid2"><div class="field"><label for="statFromDate">开始日期</label>'+
+      '<input class="input" type="date" id="statFromDate" value="'+esc(statFromDate)+'"></div>'+
+      '<div class="field"><label for="statToDate">结束日期</label>'+
+      '<input class="input" type="date" id="statToDate" value="'+esc(statToDate)+'"></div></div>';
+  }
+  var summary=statSummary();
+  var totalTimes=summary.reduce(function(a,r){return a+r.times;},0);
+  var totalHours=summary.reduce(function(a,r){return a+r.hours;},0);
+  if(summary.length){
+    html+='<table class="stat-table"><thead><tr><th>课程</th><th>班级</th><th class="num">次数</th><th class="num">课时</th></tr></thead><tbody>'+
+      summary.map(function(r){return '<tr><td>'+esc(r.course)+'</td><td>'+esc(r.className||"—")+
+        '</td><td class="num">'+r.times+'</td><td class="num">'+r.hours+'</td></tr>';}).join("")+
+      '<tr class="total"><td colspan="2">合计 · '+esc(statRangeLabel())+'</td><td class="num">'+totalTimes+
+      '</td><td class="num">'+totalHours+'</td></tr></tbody></table>';
+  }else{
+    html+='<p class="section-note" style="margin:4px 0 0">这个时间段没有课。</p>';
+  }
+  html+='<div style="height:16px"></div>'+
+    '<button class="btn" data-action="download-stat" type="button"'+(summary.length?"":" disabled")+'>下载课时统计 Excel</button>'+
+    '<div style="height:10px"></div>'+
+    '<button class="btn secondary" data-action="upload-template" type="button">上传课时统计模板，填好下载</button>'+
+    '<p class="section-note" style="margin:10px 0 0">模板支持 Excel（.xlsx）文件，表里有课程和课时两列就行。</p>';
+  if(templateFile){
+    html+='<p class="section-note" style="margin:8px 0 0">已选模板：'+esc(templateFile.name)+'</p>'+
+      '<div style="height:8px"></div><button class="btn secondary" data-action="fill-template" type="button"'+
+      (summary.length?"":" disabled")+'>填入这个模板并下载</button>';
+  }
+  html+='</div>';
+  $("#view").innerHTML=html;
+  var ttScroll=$(".tt-scroll"), todayTh=$(".tt thead th.today-col");
+  if(ttScroll && todayTh && schedWeek===currentWeek())
+    ttScroll.scrollLeft=Math.max(0,todayTh.offsetLeft-70);
+  var sel=$("#schedWeekSel");
+  if(sel) sel.addEventListener("change",function(){schedWeek=+this.value;renderSchedule();});
+  var fw=$("#statFromWeek"), tw=$("#statToWeek");
+  if(fw) fw.addEventListener("change",function(){statFromWeek=+this.value;
+    if(statToWeek<statFromWeek) statToWeek=statFromWeek; renderSchedule();});
+  if(tw) tw.addEventListener("change",function(){statToWeek=+this.value;
+    if(statFromWeek>statToWeek) statFromWeek=statToWeek; renderSchedule();});
+  var fd=$("#statFromDate"), td=$("#statToDate");
+  if(fd) fd.addEventListener("change",function(){if(this.value)statFromDate=this.value;renderSchedule();});
+  if(td) td.addEventListener("change",function(){if(this.value)statToDate=this.value;renderSchedule();});
+}
+/* fill an uploaded .xlsx template in place, keeping its own layout/styles */
+function fillTemplateXlsx(buf, summary){
+  return Promise.all([unzip(buf), parseXlsx(buf)]).then(function(res){
+    var files=res[0], rows=res[1];
+    var sheetName=Object.keys(files).filter(function(k){return /^xl\/worksheets\/sheet\d+\.xml$/.test(k);}).sort()[0];
+    if(!sheetName) throw new Error("模板里没有工作表");
+    var headerIdx=-1, col={course:-1,className:-1,hours:-1,times:-1};
+    for(var i=0;i<Math.min(rows.length,15);i++){
+      var c={course:-1,className:-1,hours:-1,times:-1};
+      (rows[i]||[]).forEach(function(cell,idx){
+        var t=String(cell||"");
+        if(c.course<0 && /课程|科目/.test(t)) c.course=idx;
+        else if(c.className<0 && /班级|教学班/.test(t)) c.className=idx;
+        else if(c.hours<0 && /课时|学时/.test(t)) c.hours=idx;
+        else if(c.times<0 && /次数|节数/.test(t)) c.times=idx;
+      });
+      if(c.course>=0 && c.hours>=0){headerIdx=i;col=c;break;}
+    }
+    if(headerIdx<0) throw new Error("没认出模板：表里要有课程和课时两列");
+    var used={}, writes=[]; /* {row(0-based), col, value} */
+    for(var r=headerIdx+1;r<rows.length;r++){
+      var course=String((rows[r]||[])[col.course]||"").trim();
+      if(!course || /合计|总计/.test(course)) continue;
+      var cls=col.className>=0?String((rows[r]||[])[col.className]||"").trim():"";
+      var hit=null;
+      summary.forEach(function(sm){
+        if(used[sm.course+"|"+sm.className]) return;
+        var courseOk=course.indexOf(sm.course)>=0||sm.course.indexOf(course)>=0;
+        var classOk=!cls||!sm.className||cls.indexOf(sm.className)>=0||sm.className.indexOf(cls)>=0;
+        if(courseOk&&classOk) hit=sm;
+      });
+      if(hit){
+        used[hit.course+"|"+hit.className]=1;
+        writes.push({row:r,col:col.hours,value:hit.hours});
+        if(col.times>=0) writes.push({row:r,col:col.times,value:hit.times});
+      }
+    }
+    var nextRow=rows.length;
+    summary.forEach(function(sm){
+      if(used[sm.course+"|"+sm.className]) return;
+      writes.push({row:nextRow,col:col.course,value:sm.course});
+      if(col.className>=0) writes.push({row:nextRow,col:col.className,value:sm.className});
+      writes.push({row:nextRow,col:col.hours,value:sm.hours});
+      if(col.times>=0) writes.push({row:nextRow,col:col.times,value:sm.times});
+      nextRow++;
+    });
+    var xml=xmlText(files[sheetName]);
+    function setCell(xml,row,colIdx,value){
+      var ref=colLetter(colIdx)+(row+1);
+      var re=new RegExp('<c r="'+ref+'"([^>]*?)(/>|>[\\s\\S]*?</c>)');
+      var existing=xml.match(re);
+      var styleAttr="";
+      if(existing){var sm=existing[1].match(/\ss="\d+"/); if(sm) styleAttr=sm[0];}
+      var cellXml=typeof value==="number"
+        ? '<c r="'+ref+'"'+styleAttr+'><v>'+value+'</v></c>'
+        : '<c r="'+ref+'"'+styleAttr+' t="inlineStr"><is><t>'+xmlEsc(value)+'</t></is></c>';
+      if(existing) return xml.replace(re,cellXml);
+      var rowRe=new RegExp('(<row[^>]* r="'+(row+1)+'"[^>]*>)([\\s\\S]*?)(</row>)');
+      if(rowRe.test(xml)) return xml.replace(rowRe,function(m,a,b,c){return a+b+cellXml+c;});
+      var selfRow=new RegExp('<row[^>]* r="'+(row+1)+'"[^>]*/>');
+      if(selfRow.test(xml)) return xml.replace(selfRow,'<row r="'+(row+1)+'">'+cellXml+'</row>');
+      return xml.replace('</sheetData>','<row r="'+(row+1)+'">'+cellXml+'</row></sheetData>');
+    }
+    writes.forEach(function(w){xml=setCell(xml,w.row,w.col,w.value);});
+    files[sheetName]=new TextEncoder().encode(xml);
+    return zipStore(Object.keys(files).map(function(k){return {name:k,data:files[k]};}));
+  });
+}
+
 /* ============ render: scores ============ */
 function renderScores(){
   var html='<h1 class="largetitle">期末总分表</h1>';
@@ -1473,6 +1897,7 @@ function syncTabs(){
 }
 function render(){
   if(view==="today") renderToday();
+  else if(view==="schedule") renderSchedule();
   else if(view==="import") renderImport();
   else renderScores();
 }
@@ -1497,20 +1922,27 @@ function showClock(){
       prev.innerHTML='<div class="clock-counts"><div class="clock-count"><b>0 节</b><span>上午</span></div><div class="clock-count"><b>0 节</b><span>下午</span></div></div>'+
         '<div class="clock-card"><div class="clock-empty">今天没有课。</div></div>';
     }else{
-      function startHour(o){var m=String(o.timeLabel||"").match(/(\d{1,2})\s*[:：]/);return m?parseInt(m[1],10):null;}
-      var am=todays.filter(function(o){var h=startHour(o);return h!==null&&h<12;});
-      var pm=todays.filter(function(o){var h=startHour(o);return h!==null&&h>=12;});
-      var unknown=todays.filter(function(o){return startHour(o)===null;});
+      var am=todays.filter(function(o){return dayPartOf(o)==="am";});
+      var pm=todays.filter(function(o){return dayPartOf(o)==="pm";});
+      var eve=todays.filter(function(o){return dayPartOf(o)==="eve";});
+      var unknown=todays.filter(function(o){return dayPartOf(o)==="unknown";});
+      var ds=daySlotsSummary(todays);
       function rows(list){
         return '<div class="clock-card">'+list.map(function(o){
           return '<div class="row"><span class="row-main"><span class="row-title">'+esc(o.course)+'</span>'+
-            '<p class="clock-sub">'+esc([o.timeLabel,o.className,o.location].filter(Boolean).join(" · "))+'</p></span></div>';
+            '<p class="clock-sub">'+esc([slotRangeLabel(o.timeLabel),o.timeLabel,o.className,o.location].filter(Boolean).join(" · "))+'</p></span></div>';
         }).join("")+'</div>';
       }
-      var html='<div class="clock-counts"><div class="clock-count"><b>'+am.length+' 节</b><span>上午</span></div>'+
-        '<div class="clock-count"><b>'+pm.length+' 节</b><span>下午</span></div></div>';
-      if(am.length) html+='<p class="clock-group">上午</p>'+rows(am);
-      if(pm.length) html+='<p class="clock-group">下午</p>'+rows(pm);
+      function countCard(n,label,slots){
+        return '<div class="clock-count"><b>'+n+' 节</b><span>'+label+'</span>'+
+          (slots.length?'<small>'+esc(slots.join("、"))+'</small>':"")+'</div>';
+      }
+      var html='<div class="clock-counts">'+countCard(am.length,"上午",ds.parts.am)+
+        countCard(pm.length,"下午",ds.parts.pm)+
+        (eve.length?countCard(eve.length,"晚上",ds.parts.eve):"")+'</div>';
+      if(am.length) html+='<p class="clock-group">上午 '+esc(ds.parts.am.join("、"))+'</p>'+rows(am);
+      if(pm.length) html+='<p class="clock-group">下午 '+esc(ds.parts.pm.join("、"))+'</p>'+rows(pm);
+      if(eve.length) html+='<p class="clock-group">晚上 '+esc(ds.parts.eve.join("、"))+'</p>'+rows(eve);
       if(unknown.length) html+='<p class="clock-group">时间未定</p>'+rows(unknown);
       prev.innerHTML=html;
     }
@@ -1533,6 +1965,7 @@ function pickFile(mode){
   var input=$("#fileInput");
   input.value="";
   input.accept = mode==="backup" ? ".json,application/json"
+    : mode==="template" ? ".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     : ".xlsx,.csv,.txt,.tsv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,text/plain";
   input.click();
 }
@@ -1549,6 +1982,14 @@ $("#fileInput").addEventListener("change",function(){
         save(); closeSheet(); view="today"; wiz.step=0; syncTabs(); render(); toast("已恢复");
       });
     }).catch(function(e){toast(e.message||"恢复失败");});
+    return;
+  }
+  if(fileMode==="template"){
+    if(!file.name.toLowerCase().endsWith(".xlsx")){toast("模板请用 Excel（.xlsx）文件");return;}
+    file.arrayBuffer().then(function(buf){
+      templateFile={name:file.name,buf:buf};
+      renderSchedule(); toast("模板已选好");
+    }).catch(function(){toast("模板读不了");});
     return;
   }
   var typedName="";
@@ -1634,6 +2075,31 @@ document.addEventListener("click",function(e){
     save(); refreshRecordList(); return;
   }
 
+  if(action==="week-prev"){schedWeek=Math.max(1,(schedWeek||currentWeek())-1);renderSchedule();return;}
+  if(action==="week-next"){schedWeek=Math.min(maxWeek(),(schedWeek||currentWeek())+1);renderSchedule();return;}
+  if(action==="stat-mode"){statMode=btn.dataset.mode;renderSchedule();return;}
+  if(action==="upload-template"){pickFile("template");return;}
+  if(action==="download-stat"){
+    var summary=statSummary();
+    if(!summary.length){toast("这个时间段没有课");return;}
+    var totalT=summary.reduce(function(a,r){return a+r.times;},0);
+    var totalH=summary.reduce(function(a,r){return a+r.hours;},0);
+    var rows=summary.map(function(r){return [r.course,r.className,r.times,r.hours];});
+    rows.push(["合计 · "+statRangeLabel(),"",totalT,totalH]);
+    download("课时统计-"+statRangeLabel()+".xlsx",
+      buildXlsx("课时统计",["课程","班级","次数","课时"],rows,[24,18,10,10]));
+    toast("Excel 已生成");return;
+  }
+  if(action==="fill-template"){
+    if(!templateFile){toast("先上传模板");return;}
+    var summary2=statSummary();
+    if(!summary2.length){toast("这个时间段没有课");return;}
+    fillTemplateXlsx(templateFile.buf,summary2).then(function(blob){
+      download(templateFile.name.replace(/\.xlsx$/i,"")+"-已填课时.xlsx",blob);
+      toast("模板已填好");
+    }).catch(function(e){toast(e.message||"模板填不了");});
+    return;
+  }
   if(action==="upload-timetable"){pickFile("timetable");return;}
   if(action==="upload-roster"){pickFile("roster");return;}
   if(action==="upload-backup"){pickFile("backup");return;}
