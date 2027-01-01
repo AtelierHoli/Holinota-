@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Holinota">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23007aff'/%3E%3Crect x='24' y='20' width='52' height='60' rx='6' fill='white'/%3E%3Cpath d='M34 38h32M34 50h32M34 62h20' stroke='%23007aff' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
-<title>Holinota · 课堂小记</title>
+<title>Holinota</title>
 <style>
 :root{
   color-scheme:light dark;
@@ -200,7 +200,7 @@ button{transition:transform .18s var(--ease),opacity .18s var(--ease),background
 button:active{opacity:1;transform:scale(.97)}
 /* brand eyebrow + large title hierarchy */
 .largetitle{font-size:38px;font-weight:700;letter-spacing:-.035em;line-height:1.08;margin:34px 0 6px}
-.largetitle::before{content:"HOLINOTA · 课堂小记";display:block;font-size:12px;font-weight:700;
+.largetitle::before{content:"HOLINOTA";display:block;font-size:12px;font-weight:700;
   letter-spacing:.22em;color:var(--blue);margin:0 0 10px}
 .subtitle{font-size:17px;line-height:1.45;margin:0 0 26px}
 .section-title{font-size:22px;font-weight:700;letter-spacing:-.02em;margin:36px 0 12px}
@@ -468,6 +468,68 @@ button:active{opacity:1;transform:scale(.97)}
 .today-slots{font-size:15px;color:var(--sub);margin:-8px 0 18px;line-height:1.55}
 .today-slots b{color:var(--text)}
 .clock-count small{display:block;font-size:13px;color:var(--blue);font-weight:700;margin-top:3px;line-height:1.4}
+
+/* ===== apple-design polish (emilkowalski/skills) ===== */
+:root{--spring:cubic-bezier(.32,.72,0,1);--spring-bounce:cubic-bezier(.34,1.25,.64,1)}
+html{-webkit-tap-highlight-color:transparent}
+body{font-optical-sizing:auto}
+button,.row,.chip,.mark{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{transition:transform .1s ease-out,opacity .15s ease-out,background .2s var(--spring),box-shadow .2s var(--spring)}
+button:active{transform:scale(.97)}
+.btn:active{transform:scale(.975)}
+#tabbar button:active,.chip:active,.mark:active{transform:scale(.95)}
+.row:active,.score-row:active{transition:background .05s}
+.section-note,.row-sub,.clock-sub,.tt-cell span{letter-spacing:.01em}
+#tabbar{border-top:.5px solid rgba(255,255,255,.5)}
+#tabbar button{font-weight:600;letter-spacing:.02em;transition:color .2s var(--spring),background .25s var(--spring),transform .1s ease-out}
+.actionbar{border-top:.5px solid rgba(255,255,255,.5)}
+.sheet{animation:sheetUp .38s var(--spring);will-change:transform}
+.sheet .grab{width:40px;height:5px;border-radius:99px;background:var(--fill2);margin:2px auto 14px;cursor:grab;touch-action:none;padding:10px 30px;background-clip:content-box}
+#toast{transition:opacity .25s var(--spring),transform .35s var(--spring-bounce)}
+.wrap>*{animation:rise .45s var(--spring) both}
+@media (prefers-reduced-motion:reduce){
+  .wrap>*,.sheet{animation:none!important}
+  button,#toast{transition:opacity .15s ease!important}
+  button:active{transform:none}
+}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){
+  #tabbar,.actionbar,#toast{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:var(--card)}
+  #sheetWrap{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+}
+
+/* ===== 课堂抽问 ===== */
+.quiz-entry{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:16px 18px}
+.quiz-entry .qicon{width:44px;height:44px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(145deg,#bf5af2,#af52de);box-shadow:0 6px 16px rgba(175,82,222,.30)}
+.quiz-stage{text-align:center;padding:8px 4px 2px}
+.quiz-name{font-size:44px;font-weight:800;letter-spacing:-.02em;line-height:1.15;min-height:52px;margin:10px 0 4px;word-break:break-all}
+.quiz-name.rolling{color:var(--sub)}
+.quiz-meta{color:var(--sub);font-size:15px;min-height:22px;margin:0 0 6px}
+.quiz-progress{color:var(--sub);font-size:13px;font-weight:600;margin:0 0 16px}
+.quiz-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border:.5px solid var(--sep);border-radius:16px;padding:12px 16px;margin:0 0 14px;text-align:left}
+.quiz-toggle b{font-size:15px}.quiz-toggle span{display:block;color:var(--sub);font-size:13px;margin-top:2px}
+.switch{width:52px;height:32px;border-radius:999px;background:var(--fill2);flex:none;position:relative;transition:background .2s}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.22);transition:transform .2s}
+.switch.on{background:var(--green)}.switch.on::after{transform:translateX(20px)}
+.quiz-actions{display:flex;flex-direction:column;gap:10px}
+.quiz-actions .btn-row{display:flex;gap:10px}.quiz-actions .btn-row .btn{flex:1}
+.btn.quiz-main{background:linear-gradient(180deg,#bf5af2,#af52de);box-shadow:0 6px 20px rgba(175,82,222,.30),inset 0 .5px 0 rgba(255,255,255,.35)}
+.btn.quiz-done{background:var(--green);box-shadow:0 6px 20px rgba(52,199,89,.28)}
+@media (prefers-reduced-motion:reduce){.switch,.switch::after{transition:none}}
+
+/* ===== final: Apple UI, light-blue low-saturation gradient background ===== */
+:root{--bg:#eaf3f9}
+body,#clockScreen{
+  background:linear-gradient(165deg,#dcecf6 0%,#eaf3f9 38%,#f7fafc 72%,#e6f0f7 100%);
+  background-attachment:fixed;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0d1822}
+  body,#clockScreen{
+    background:linear-gradient(165deg,#10202f 0%,#0d1822 45%,#0a121b 100%);
+    background-attachment:fixed;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -475,7 +537,7 @@ button:active{opacity:1;transform:scale(.97)}
 <div id="clockScreen" hidden>
   <div class="clock-wrap">
     <div class="clock-head">
-      <p class="clock-eyebrow">HOLINOTA · 课堂小记</p>
+      <p class="clock-eyebrow">HOLINOTA</p>
       <p class="clock-date" id="clockDate">2027年1月1日 星期五</p>
     </div>
     <h2 class="section-title clock-section-title">上班提醒</h2>
@@ -524,7 +586,7 @@ button:active{opacity:1;transform:scale(.97)}
 
 <div id="sheetWrap" hidden><div class="sheet" id="sheet"></div></div>
 <div id="toast" role="status"></div>
-<input type="file" id="fileInput" accept=".xlsx,.csv,.txt,.tsv,.json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,text/plain,application/json">
+<input type="file" id="fileInput" accept=".xlsx,.xls,.docx,.pdf,.csv,.txt,.tsv,.json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf,text/csv,text/plain,application/json">
 
 <script>
 "use strict";
@@ -570,6 +632,7 @@ var schedWeek = 0;        // 0 = current week
 var statMode = "week";    // week | date
 var statFromWeek = 0, statToWeek = 0, statFromDate = "", statToDate = "";
 var templateFile = null;  // {name, buf} 课时统计模板, memory only
+var quiz = {classId:"", recordKey:"", drawnId:"", noRepeat:true, rolling:false, timer:null, rounds:{}}; // rounds: classId -> [studentId] (无课次时内存记一轮)
 
 /* ============ lessons / occurrences ============ */
 function norm(s){return String(s||"").replace(/\s+/g,"");}
@@ -897,11 +960,683 @@ function parseXlsx(buf){
     return allRows;
   });
 }
+/* ============ file parsing: xls (OLE2 + BIFF, no library) ============ */
+function cfbWorkbookStream(buf){
+  var u8=new Uint8Array(buf), dv=new DataView(buf);
+  var sig=[0xD0,0xCF,0x11,0xE0,0xA1,0xB1,0x1A,0xE1];
+  for(var i=0;i<8;i++) if(u8[i]!==sig[i]) throw new Error("不是有效的 xls 文件");
+  var secSize=1<<dv.getUint16(30,true), miniSize=1<<dv.getUint16(32,true);
+  var firstDir=dv.getInt32(48,true), miniCutoff=dv.getUint32(56,true);
+  var firstMiniFat=dv.getInt32(60,true), firstDifat=dv.getInt32(68,true);
+  function secOff(s){return (s+1)*secSize;}
+  var fatSecs=[];
+  for(i=0;i<109;i++){var s=dv.getInt32(76+i*4,true); if(s>=0) fatSecs.push(s);}
+  var difat=firstDifat, guard=0;
+  while(difat>=0 && guard++<1000){
+    var base=secOff(difat), per=secSize/4-1;
+    for(i=0;i<per;i++){s=dv.getInt32(base+i*4,true); if(s>=0) fatSecs.push(s);}
+    difat=dv.getInt32(base+per*4,true);
+  }
+  var fat=[];
+  fatSecs.forEach(function(fs){
+    var b=secOff(fs);
+    for(var j=0;j<secSize/4;j++) fat.push(dv.getInt32(b+j*4,true));
+  });
+  function chain(start,table){
+    var out=[], cur=start, g=0;
+    while(cur>=0 && cur<table.length && g++<100000){out.push(cur); cur=table[cur];}
+    return out;
+  }
+  function readSecs(start,size){
+    var secs=chain(start,fat), out=new Uint8Array(secs.length*secSize);
+    secs.forEach(function(sc,idx){out.set(u8.subarray(secOff(sc),secOff(sc)+secSize),idx*secSize);});
+    return size!=null?out.subarray(0,size):out;
+  }
+  var dirBytes=readSecs(firstDir), entries=[];
+  for(var off=0;off+128<=dirBytes.length;off+=128){
+    var ddv=new DataView(dirBytes.buffer,dirBytes.byteOffset+off,128);
+    var nameLen=ddv.getUint16(64,true), type=dirBytes[off+66];
+    if(!nameLen||!type) continue;
+    var name="";
+    for(i=0;i<nameLen/2-1;i++) name+=String.fromCharCode(ddv.getUint16(i*2,true));
+    entries.push({name:name,type:type,start:ddv.getInt32(116,true),size:ddv.getUint32(120,true)});
+  }
+  var root=entries.filter(function(e){return e.type===5;})[0];
+  var wb=entries.filter(function(e){return e.type===2&&/^(Workbook|Book)$/i.test(e.name);})[0]
+      || entries.filter(function(e){return e.type===2;})[0];
+  if(!wb) throw new Error("xls 里没有工作簿");
+  if(wb.size<miniCutoff && root){
+    var miniFatBytes=readSecs(firstMiniFat), miniFat=[];
+    var mfdv=new DataView(miniFatBytes.buffer,miniFatBytes.byteOffset,miniFatBytes.byteLength);
+    for(i=0;i+4<=miniFatBytes.length;i+=4) miniFat.push(mfdv.getInt32(i,true));
+    var miniStream=readSecs(root.start,root.size);
+    var msecs=chain(wb.start,miniFat), out=new Uint8Array(msecs.length*miniSize);
+    msecs.forEach(function(sc,idx){out.set(miniStream.subarray(sc*miniSize,sc*miniSize+miniSize),idx*miniSize);});
+    return out.subarray(0,wb.size);
+  }
+  return readSecs(wb.start,wb.size);
+}
+function parseXls(buf){
+  var u8=new Uint8Array(buf);
+  if(u8[0]===0x50&&u8[1]===0x4B) return parseXlsx(buf); /* xlsx 改了后缀 */
+  if(!(u8[0]===0xD0&&u8[1]===0xCF)){
+    var text=decodeText(buf);
+    if(/<table[\s>]/i.test(text)) return Promise.resolve(parseHtmlTable(text));
+    if(/<Workbook[\s>]/i.test(text)&&/<Worksheet[\s>]/i.test(text)) return Promise.resolve(parseSpreadsheetXml(text));
+    return Promise.resolve(parseDelimited(text));
+  }
+  return Promise.resolve().then(function(){
+    var wb=cfbWorkbookStream(buf);
+    var dv=new DataView(wb.buffer,wb.byteOffset,wb.byteLength);
+    var version=0x0600, codepage=1200, sst=[], sheets=[], records=[];
+    var pos=0;
+    while(pos+4<=wb.length){
+      var id=dv.getUint16(pos,true), len=dv.getUint16(pos+2,true);
+      records.push({id:id,off:pos+4,len:len});
+      pos+=4+len;
+      if(id===0x000A && sheets.length===0 && version) { /* workbook globals EOF, sheets follow by offset */ }
+    }
+    function recBytes(r){return wb.subarray(r.off,r.off+r.len);}
+    function decodeBytes(bytes){
+      var label=codepage===936||codepage===950?"gb18030":codepage===932?"shift_jis"
+        :codepage===949?"euc-kr":codepage===1252?"windows-1252":"windows-1252";
+      try{return new TextDecoder(label).decode(bytes);}catch(e){return new TextDecoder("utf-8").decode(bytes);}
+    }
+    /* XLUnicodeString at byte offset p in wb; returns [string, nextPos] */
+    function uniStr(p,shortLen){
+      var cch, flag;
+      if(shortLen){cch=wb[p]; flag=wb[p+1]; p+=2;}
+      else{cch=dv.getUint16(p,true); flag=wb[p+2]; p+=3;}
+      var is16=flag&1, s="";
+      for(var i=0;i<cch;i++){
+        if(is16){s+=String.fromCharCode(dv.getUint16(p,true)); p+=2;}
+        else{s+=String.fromCharCode(wb[p]); p+=1;}
+      }
+      return [s,p];
+    }
+    /* SST with CONTINUE segments: char data crossing a segment starts with a new encoding flag */
+    function parseSst(idx){
+      var segs=[recBytes(records[idx])];
+      for(var j=idx+1;j<records.length&&records[j].id===0x003C;j++) segs.push(recBytes(records[j]));
+      var seg=0, p=0;
+      function byte(){
+        while(seg<segs.length&&p>=segs[seg].length){seg++;p=0;}
+        return seg<segs.length?segs[seg][p++]:0;
+      }
+      function u16(){var a=byte(),b=byte();return a|(b<<8);}
+      function u32(){var a=u16(),b=u16();return (a|(b<<16))>>>0;}
+      function skip(n){for(var i=0;i<n;i++) byte();}
+      u32(); var total=u32(), out=[];
+      for(var n=0;n<total;n++){
+        var cch=u16(), flag=byte(), is16=flag&1;
+        var cRun=(flag&8)?u16():0, cbExt=(flag&4)?u32():0, s="";
+        for(var i=0;i<cch;i++){
+          if(seg<segs.length&&p>=segs[seg].length){seg++;p=0; if(seg<segs.length) is16=byte()&1;}
+          if(is16){var lo=byte(),hi=byte(); s+=String.fromCharCode(lo|(hi<<8));}
+          else s+=String.fromCharCode(byte());
+        }
+        skip(cRun*4); skip(cbExt);
+        out.push(s);
+      }
+      return out;
+    }
+    records.forEach(function(r,idx){
+      if(r.id===0x0809&&r.len>=2&&!sheets.length&&version===0x0600) version=dv.getUint16(r.off,true);
+      else if(r.id===0x0042&&r.len>=2) codepage=dv.getUint16(r.off,true);
+      else if(r.id===0x002F) throw new Error("这个文件设了密码，打不开");
+      else if(r.id===0x00FC) sst=parseSst(idx);
+      else if(r.id===0x0085&&r.len>=8){
+        var name="";
+        if(version>=0x0600) name=uniStr(r.off+6,true)[0];
+        else name=decodeBytes(wb.subarray(r.off+7,r.off+7+wb[r.off+6]));
+        sheets.push({offset:dv.getUint32(r.off,true),name:name});
+      }
+    });
+    if(!sheets.length) sheets=[{offset:0,name:""}];
+    function numStr(n){
+      if(!isFinite(n)) return "";
+      if(Math.abs(n-Math.round(n))<1e-9) return String(Math.round(n));
+      return String(Math.round(n*1e10)/1e10);
+    }
+    function rkVal(rk){
+      var v;
+      if(rk&2) v=(rk|0)>>2;
+      else{
+        var b=new DataView(new ArrayBuffer(8));
+        b.setUint32(4,(rk&0xFFFFFFFC)>>>0,false);
+        v=b.getFloat64(0,false);
+      }
+      return (rk&1)?v/100:v;
+    }
+    var allRows=[];
+    sheets.forEach(function(sheet){
+      var rows=[], p=sheet.offset, pendingFormula=null;
+      function setCell(row,col,val){
+        while(rows.length<=row) rows.push([]);
+        rows[row][col]=String(val==null?"":val).trim();
+      }
+      var guard=0;
+      while(p+4<=wb.length&&guard++<2000000){
+        var id=dv.getUint16(p,true), len=dv.getUint16(p+2,true), d=p+4;
+        if(id===0x000A) break;
+        if(id===0x00FD&&len>=10){ /* LABELSST */
+          setCell(dv.getUint16(d,true),dv.getUint16(d+2,true),sst[dv.getUint32(d+6,true)]||"");
+        }else if(id===0x0203&&len>=14){ /* NUMBER */
+          setCell(dv.getUint16(d,true),dv.getUint16(d+2,true),numStr(dv.getFloat64(d+6,true)));
+        }else if(id===0x027E&&len>=10){ /* RK */
+          setCell(dv.getUint16(d,true),dv.getUint16(d+2,true),numStr(rkVal(dv.getUint32(d+6,true))));
+        }else if(id===0x00BD&&len>=6){ /* MULRK */
+          var mrow=dv.getUint16(d,true), cFirst=dv.getUint16(d+2,true);
+          var cLast=dv.getUint16(d+len-2,true);
+          for(var c=cFirst;c<=cLast;c++){
+            var rp=d+4+(c-cFirst)*6;
+            if(rp+6<=d+len) setCell(mrow,c,numStr(rkVal(dv.getUint32(rp+2,true))));
+          }
+        }else if(id===0x0204||id===0x00D6){ /* LABEL / RSTRING */
+          var lrow=dv.getUint16(d,true), lcol=dv.getUint16(d+2,true), lval="";
+          if(version>=0x0600) lval=uniStr(d+6,false)[0];
+          else lval=decodeBytes(wb.subarray(d+8,d+8+dv.getUint16(d+6,true)));
+          setCell(lrow,lcol,lval);
+        }else if(id===0x0006&&len>=14){ /* FORMULA */
+          var frow=dv.getUint16(d,true), fcol=dv.getUint16(d+2,true);
+          if(wb[d+12]===0xFF&&wb[d+13]===0xFF){
+            var ft=wb[d+6];
+            if(ft===0) pendingFormula={row:frow,col:fcol};
+            else if(ft===1) setCell(frow,fcol,wb[d+8]?"TRUE":"FALSE");
+          }else setCell(frow,fcol,numStr(dv.getFloat64(d+6,true)));
+        }else if(id===0x0207&&pendingFormula){ /* STRING (formula result) */
+          var sval=version>=0x0600?uniStr(d,false)[0]
+            :decodeBytes(wb.subarray(d+2,d+2+dv.getUint16(d,true)));
+          setCell(pendingFormula.row,pendingFormula.col,sval);
+          pendingFormula=null;
+        }else if(id===0x0205&&len>=8){ /* BOOLERR */
+          if(!wb[d+7]) setCell(dv.getUint16(d,true),dv.getUint16(d+2,true),wb[d+6]?"TRUE":"FALSE");
+        }
+        p=d+len;
+      }
+      rows.forEach(function(r){for(var i=0;i<r.length;i++) if(r[i]==null)r[i]="";});
+      allRows=allRows.concat(rows); allRows.push([]);
+    });
+    while(allRows.length&&!allRows[allRows.length-1].some(function(c){return c!=="";})) allRows.pop();
+    if(!allRows.length) throw new Error("xls 里没有读到内容");
+    return allRows;
+  });
+}
+function parseHtmlTable(text){
+  var doc=new DOMParser().parseFromString(text,"text/html");
+  var tables=doc.getElementsByTagName("table"), allRows=[];
+  for(var t=0;t<tables.length;t++){
+    var trs=tables[t].getElementsByTagName("tr");
+    for(var i=0;i<trs.length;i++){
+      var cells=[], tds=trs[i].children;
+      for(var j=0;j<tds.length;j++){
+        var txt=(tds[j].textContent||"").replace(/\s+/g," ").trim();
+        cells.push(txt);
+        var span=parseInt(tds[j].getAttribute("colspan"),10)||1;
+        for(var k=1;k<span;k++) cells.push(txt);
+      }
+      if(cells.some(function(c){return c!=="";})) allRows.push(cells);
+    }
+    allRows.push([]);
+  }
+  while(allRows.length&&!allRows[allRows.length-1].some(function(c){return c!=="";})) allRows.pop();
+  return allRows;
+}
+function parseSpreadsheetXml(text){
+  var doc=new DOMParser().parseFromString(text,"text/xml");
+  var sheets=doc.getElementsByTagName("Worksheet"), allRows=[];
+  for(var t=0;t<sheets.length;t++){
+    var rowEls=sheets[t].getElementsByTagName("Row");
+    for(var i=0;i<rowEls.length;i++){
+      var cells=[], cellEls=rowEls[i].getElementsByTagName("Cell");
+      for(var j=0;j<cellEls.length;j++){
+        var idxAttr=cellEls[j].getAttribute("ss:Index")||cellEls[j].getAttribute("Index");
+        if(idxAttr) while(cells.length<+idxAttr-1) cells.push("");
+        var data=cellEls[j].getElementsByTagName("Data")[0];
+        cells.push(data?(data.textContent||"").trim():"");
+      }
+      allRows.push(cells);
+    }
+    allRows.push([]);
+  }
+  while(allRows.length&&!allRows[allRows.length-1].some(function(c){return c!=="";})) allRows.pop();
+  return allRows;
+}
+/* ============ file parsing: docx (zip + xml, no library) ============ */
+function parseDocx(buf){
+  return unzip(buf).then(function(files){
+    var names=Object.keys(files).filter(function(k){return /^word\/(document|header\d+|footer\d+)\.xml$/.test(k);})
+      .sort(function(a,b){return (a.indexOf("document")>=0?-1:1)-(b.indexOf("document")>=0?-1:1);});
+    if(!names.length) throw new Error("不是有效的 Word（.docx）文件");
+    var allRows=[];
+    names.forEach(function(name){
+      var doc=new DOMParser().parseFromString(xmlText(files[name]),"text/xml");
+      function local(el,tag){return el.getElementsByTagNameNS("*",tag);}
+      function cellText(tc){
+        var paras=local(tc,"p"), parts=[];
+        for(var i=0;i<paras.length;i++){
+          var ts=local(paras[i],"t"), s="";
+          for(var j=0;j<ts.length;j++) s+=ts[j].textContent;
+          if(s.trim()) parts.push(s.trim());
+        }
+        return parts.join(" ");
+      }
+      var tables=local(doc,"tbl");
+      for(var t=0;t<tables.length;t++){
+        var trs=local(tables[t],"tr");
+        for(var i=0;i<trs.length;i++){
+          /* only direct cells of this row (skip nested-table rows' cells) */
+          var cells=[], tcs=trs[i].childNodes;
+          for(var j=0;j<tcs.length;j++){
+            var tc=tcs[j];
+            if(tc.nodeType!==1||tc.localName!=="tc") continue;
+            var txt=cellText(tc);
+            cells.push(txt);
+            var span=1, gs=local(tc,"gridSpan")[0];
+            if(gs) span=parseInt(gs.getAttribute("w:val")||gs.getAttribute("val"),10)||1;
+            for(var k=1;k<span;k++) cells.push(txt);
+          }
+          if(cells.some(function(c){return c!=="";})) allRows.push(cells);
+        }
+        allRows.push([]);
+      }
+      if(!tables.length){
+        var paras=local(doc,"p");
+        for(var q=0;q<paras.length;q++){
+          var ts=local(paras[q],"t"), s="";
+          for(var w=0;w<ts.length;w++) s+=ts[w].textContent;
+          if(s.trim()) allRows.push(parseDelimited(s.trim())[0]||[s.trim()]);
+        }
+      }
+    });
+    while(allRows.length&&!allRows[allRows.length-1].some(function(c){return c!=="";})) allRows.pop();
+    if(!allRows.length) throw new Error("Word 里没有读到表格内容");
+    return allRows;
+  });
+}
+
+/* ============ file parsing: pdf (text layer, no library) ============ */
+function inflatePdfStream(bytes){
+  if(!window.DecompressionStream) return Promise.reject(new Error("这个浏览器读不了 PDF"));
+  var ds=new DecompressionStream("deflate");
+  return new Response(new Blob([bytes]).stream().pipeThrough(ds)).arrayBuffer()
+    .then(function(ab){return new Uint8Array(ab);})
+    .catch(function(){
+      var ds2=new DecompressionStream("deflate-raw");
+      return new Response(new Blob([bytes]).stream().pipeThrough(ds2)).arrayBuffer()
+        .then(function(ab){return new Uint8Array(ab);});
+    });
+}
+function latin1(bytes){
+  var s="", CH=8192;
+  for(var i=0;i<bytes.length;i+=CH)
+    s+=String.fromCharCode.apply(null,bytes.subarray(i,Math.min(i+CH,bytes.length)));
+  return s;
+}
+function parsePdf(buf){
+  var u8=new Uint8Array(buf), raw=latin1(u8);
+  if(raw.slice(0,5)!=="%PDF-") return Promise.reject(new Error("不是有效的 PDF 文件"));
+  if(/\/Encrypt\b/.test(raw)) return Promise.reject(new Error("这个 PDF 设了密码，打不开"));
+  /* collect indirect objects */
+  var objects={}, objRe=/(\d+)\s+\d+\s+obj\b/g, starts=[], m;
+  while((m=objRe.exec(raw))) starts.push({num:+m[1],at:m.index,bodyAt:objRe.lastIndex});
+  starts.forEach(function(st,i){
+    var end=i+1<starts.length?starts[i+1].at:raw.length;
+    var body=raw.slice(st.bodyAt,end);
+    var sIdx=body.search(/stream\r?\n/);
+    var dict=sIdx>=0?body.slice(0,sIdx):body;
+    var stream=null;
+    if(sIdx>=0){
+      var dataAt=st.bodyAt+sIdx+body.slice(sIdx).match(/stream\r?\n/)[0].length;
+      var lenM=dict.match(/\/Length\s+(\d+)\s+\d+\s+R/);
+      var lenDirect=lenM?null:dict.match(/\/Length\s+(\d+)(?!\s+\d+\s+R)/);
+      if(lenDirect) stream=u8.subarray(dataAt,dataAt+(+lenDirect[1]));
+      else{
+        var eIdx=raw.indexOf("endstream",dataAt);
+        var eEnd=eIdx>0?eIdx:raw.length;
+        if(eEnd>dataAt&&raw[eEnd-1]==="\n")eEnd--;
+        if(eEnd>dataAt&&raw[eEnd-1]==="\r")eEnd--;
+        stream=u8.subarray(dataAt,eEnd);
+      }
+    }
+    objects[st.num]={dict:dict,stream:stream,decoded:null};
+  });
+  function decodeStream(obj){
+    if(!obj||!obj.stream) return Promise.resolve(null);
+    if(obj.decoded) return Promise.resolve(obj.decoded);
+    if(/FlateDecode/.test(obj.dict)){
+      return inflatePdfStream(obj.stream).then(function(b){obj.decoded=b;return b;})
+        .catch(function(){return null;});
+    }
+    obj.decoded=obj.stream; return Promise.resolve(obj.stream);
+  }
+  /* expand object streams (compressed objects in newer PDFs) */
+  var objStms=Object.keys(objects).filter(function(n){return /\/ObjStm\b/.test(objects[n].dict);});
+  return Promise.all(objStms.map(function(n){
+    var obj=objects[n];
+    var first=+(obj.dict.match(/\/First\s+(\d+)/)||[])[1]||0;
+    var count=+(obj.dict.match(/\/N\s+(\d+)/)||[])[1]||0;
+    return decodeStream(obj).then(function(bytes){
+      if(!bytes) return;
+      var text=latin1(bytes), head=text.slice(0,first).trim().split(/\s+/).map(Number);
+      for(var i=0;i<count;i++){
+        var num=head[i*2], off=head[i*2+1];
+        var next=i+1<count?head[i*2+3]:text.length-first;
+        if(num&&!objects[num])
+          objects[num]={dict:text.slice(first+off,first+next),stream:null,decoded:null};
+      }
+    });
+  })).then(function(){
+    /* ToUnicode cmaps */
+    function parseCmap(text){
+      var map={}, maxCode=0, codeLen=1, mm;
+      var bf=/<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>/g, inChar=false, inRange=false;
+      text.split(/\r?\n/).forEach(function(line){
+        if(/beginbfchar/.test(line)) inChar=true;
+        else if(/endbfchar/.test(line)) inChar=false;
+        else if(/beginbfrange/.test(line)) inRange=true;
+        else if(/endbfrange/.test(line)) inRange=false;
+        else if(inChar){
+          var p=line.match(/<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>/);
+          if(p){map[parseInt(p[1],16)]=hexToStr(p[2]); maxCode=Math.max(maxCode,parseInt(p[1],16)); codeLen=Math.max(codeLen,p[1].length/2);}
+        }else if(inRange){
+          var r=line.match(/<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*(<([0-9A-Fa-f]+)>|\[([^\]]*)\])/);
+          if(r){
+            var a=parseInt(r[1],16), b=parseInt(r[2],16);
+            codeLen=Math.max(codeLen,r[1].length/2); maxCode=Math.max(maxCode,b);
+            if(r[4]){
+              var base=parseInt(r[4],16);
+              for(var c=a;c<=b&&c-a<10000;c++) map[c]=String.fromCharCode(base+(c-a));
+            }else if(r[5]){
+              var dsts=r[5].match(/<([0-9A-Fa-f]+)>/g)||[];
+              dsts.forEach(function(d,i){map[a+i]=hexToStr(d.slice(1,-1));});
+            }
+          }
+        }
+      });
+      function hexToStr(h){
+        var s="";
+        for(var i=0;i+4<=h.length;i+=4) s+=String.fromCharCode(parseInt(h.slice(i,i+4),16));
+        if(h.length%4===2) s+=String.fromCharCode(parseInt(h.slice(-2),16));
+        return s;
+      }
+      return {map:map,codeLen:codeLen};
+    }
+    var fontJobs=[];
+    Object.keys(objects).forEach(function(n){
+      var tu=objects[n].dict.match(/\/ToUnicode\s+(\d+)\s+\d+\s+R/);
+      if(tu&&objects[tu[1]]){
+        fontJobs.push(decodeStream(objects[tu[1]]).then(function(bytes){
+          if(bytes) objects[n].cmap=parseCmap(latin1(bytes));
+        }));
+      }
+    });
+    return Promise.all(fontJobs).then(function(){
+      function fontFor(pageDict,name){
+        var dict=pageDict, hops=0;
+        while(dict&&hops++<4){
+          var resM=dict.match(/\/Resources\s+(\d+)\s+\d+\s+R/);
+          var res=resM&&objects[resM[1]]?objects[resM[1]].dict:dict;
+          var fm=res.match(new RegExp("/"+name+"\\s+(\\d+)\\s+\\d+\\s+R"));
+          if(fm&&objects[fm[1]]) return objects[fm[1]];
+          var fontDictM=res.match(/\/Font\s+(\d+)\s+\d+\s+R/);
+          if(fontDictM&&objects[fontDictM[1]]){
+            var fm2=objects[fontDictM[1]].dict.match(new RegExp("/"+name+"\\s+(\\d+)\\s+\\d+\\s+R"));
+            if(fm2&&objects[fm2[1]]) return objects[fm2[1]];
+          }
+          var par=dict.match(/\/Parent\s+(\d+)\s+\d+\s+R/);
+          dict=par&&objects[par[1]]?objects[par[1]].dict:null;
+        }
+        return null;
+      }
+      function decodeShow(bytes,font){
+        if(font&&font.cmap){
+          var map=font.cmap.map, cl=font.cmap.codeLen, s="";
+          for(var i=0;i+cl<=bytes.length;i+=cl){
+            var code=0;
+            for(var j=0;j<cl;j++) code=code*256+bytes[i+j];
+            if(map[code]!=null) s+=map[code];
+            else if(cl===2&&map[bytes[i+1]]!=null) s+=map[bytes[i+1]];
+          }
+          return s;
+        }
+        var base=font?font.dict:"";
+        if(/GB|STSong|SimSun|SimHei|KaiTi|FangSong|MicrosoftYaHei|PingFang|NotoSansCJK|SourceHan/i.test(base)){
+          try{return new TextDecoder("gb18030").decode(new Uint8Array(bytes));}catch(e){}
+        }
+        return latin1(new Uint8Array(bytes));
+      }
+      function contentFragments(text,pageDict){
+        var frags=[], i=0, n=text.length;
+        var font=null, size=10, x=0, y=0, lineX=0, lineY=0, leading=0, stack=[];
+        function readString(){
+          /* text[i] === '(' */
+          i++; var bytes=[], depth=1;
+          while(i<n&&depth>0){
+            var ch=text[i++];
+            if(ch==="\\"){
+              var c=text[i++];
+              if(c==="n")bytes.push(10); else if(c==="r")bytes.push(13);
+              else if(c==="t")bytes.push(9); else if(c==="b")bytes.push(8);
+              else if(c==="f")bytes.push(12);
+              else if(c==="("||c===")"||c==="\\")bytes.push(c.charCodeAt(0));
+              else if(c>="0"&&c<="7"){
+                var oct=c;
+                for(var k=0;k<2&&text[i]>="0"&&text[i]<="7";k++) oct+=text[i++];
+                bytes.push(parseInt(oct,8)&255);
+              }else if(c==="\r"){if(text[i]==="\n")i++;}
+              else if(c==="\n"){}
+              else if(c!=null)bytes.push(c.charCodeAt(0)&255);
+            }else if(ch==="("){depth++;bytes.push(40);}
+            else if(ch===")"){depth--;if(depth>0)bytes.push(41);}
+            else bytes.push(ch.charCodeAt(0)&255);
+          }
+          return bytes;
+        }
+        function readHex(){
+          i++; var hex="";
+          while(i<n&&text[i]!==">"){if(/[0-9A-Fa-f]/.test(text[i]))hex+=text[i];i++;}
+          i++; if(hex.length%2)hex+="0";
+          var bytes=[];
+          for(var j=0;j<hex.length;j+=2)bytes.push(parseInt(hex.slice(j,j+2),16));
+          return bytes;
+        }
+        function show(bytes,dx){
+          var s=decodeShow(bytes,font);
+          if(s) frags.push({x:x,y:y,size:size,text:s});
+          var w=0;
+          for(var j=0;j<s.length;j++) w+=s.charCodeAt(j)>255?size:size*0.55;
+          x+=w+(dx||0);
+        }
+        while(i<n){
+          var ch=text[i];
+          if(ch==="%" ){while(i<n&&text[i]!=="\n")i++; continue;}
+          if(/\s/.test(ch)){i++;continue;}
+          if(ch==="("){stack.push({t:"str",v:readString()});continue;}
+          if(ch==="<"&&text[i+1]!=="<"){stack.push({t:"str",v:readHex()});continue;}
+          if(ch==="<"){ /* dict inline, skip */
+            var depth=0;
+            while(i<n){if(text.slice(i,i+2)==="<<"){depth++;i+=2;}else if(text.slice(i,i+2)===">>"){depth--;i+=2;if(!depth)break;}else i++;}
+            stack.push({t:"dict"}); continue;
+          }
+          if(ch==="["){
+            i++; var arr=[];
+            while(i<n&&text[i]!=="]"){
+              if(/\s/.test(text[i])){i++;continue;}
+              if(text[i]==="(")arr.push({t:"str",v:readString()});
+              else if(text[i]==="<"&&text[i+1]!=="<")arr.push({t:"str",v:readHex()});
+              else{
+                var mm2=text.slice(i).match(/^[+-]?[\d.]+/);
+                if(mm2){arr.push({t:"num",v:parseFloat(mm2[0])});i+=mm2[0].length;}
+                else i++;
+              }
+            }
+            i++; stack.push({t:"arr",v:arr}); continue;
+          }
+          if(ch==="/"){
+            var nm=text.slice(i).match(/^\/[^\s\/<>\[\](){}%]+/);
+            stack.push({t:"name",v:nm?nm[0].slice(1):""}); i+=nm?nm[0].length:1; continue;
+          }
+          var numM=text.slice(i).match(/^[+-]?(\d+\.?\d*|\.\d+)/);
+          if(numM&&!/^[A-Za-z]/.test(text.slice(i+numM[0].length))){stack.push({t:"num",v:parseFloat(numM[0])});i+=numM[0].length;continue;}
+          var opM=text.slice(i).match(/^[A-Za-z'"*]+/);
+          if(!opM){i++;continue;}
+          var op=opM[0]; i+=op.length;
+          var a=stack, nums=a.filter(function(v){return v.t==="num";}).map(function(v){return v.v;});
+          if(op==="BT"){x=y=lineX=lineY=0;}
+          else if(op==="Tf"){
+            var nameEl=a.filter(function(v){return v.t==="name";})[0];
+            font=nameEl?fontFor(pageDict,nameEl.v):null;
+            if(nums.length) size=nums[nums.length-1];
+          }
+          else if(op==="Td"||op==="TD"){lineX+=nums[0]||0; lineY+=nums[1]||0; x=lineX; y=lineY; if(op==="TD")leading=-(nums[1]||0);}
+          else if(op==="Tm"){x=lineX=nums[4]||0; y=lineY=nums[5]||0;}
+          else if(op==="TL"){leading=nums[0]||0;}
+          else if(op==="T*"){lineY-=leading||size*1.2; x=lineX; y=lineY;}
+          else if(op==="Tj"){var st=a.filter(function(v){return v.t==="str";}).pop(); if(st)show(st.v);}
+          else if(op==="TJ"){
+            var ar=a.filter(function(v){return v.t==="arr";}).pop();
+            if(ar)ar.v.forEach(function(el){
+              if(el.t==="str")show(el.v);
+              else if(el.t==="num"&&el.v<-250){frags.push({x:x,y:y,size:size,text:" "});x+=size*0.5;}
+            });
+          }
+          else if(op==="'"||op==='"'){
+            lineY-=leading||size*1.2; x=lineX; y=lineY;
+            var st2=a.filter(function(v){return v.t==="str";}).pop(); if(st2)show(st2.v);
+          }
+          stack=[];
+        }
+        return frags;
+      }
+      var pages=Object.keys(objects).filter(function(n){
+        return /\/Type\s*\/Page(?![a-zA-Z])/.test(objects[n].dict);
+      }).sort(function(a,b){return a-b;});
+      if(!pages.length) pages=Object.keys(objects).filter(function(n){return /\/Contents\b/.test(objects[n].dict);});
+      var pageJobs=pages.map(function(n){
+        var page=objects[n];
+        var refs=[];
+        var cm=page.dict.match(/\/Contents\s+(\d+)\s+\d+\s+R/);
+        var ca=page.dict.match(/\/Contents\s*\[([^\]]*)\]/);
+        if(ca){var rm; var re=/(\d+)\s+\d+\s+R/g; while((rm=re.exec(ca[1])))refs.push(+rm[1]);}
+        else if(cm)refs.push(+cm[1]);
+        else if(page.stream)refs.push(+n);
+        return Promise.all(refs.map(function(r){return decodeStream(objects[r]);}))
+          .then(function(parts){
+            var frags=[];
+            parts.forEach(function(bytes){
+              if(bytes) frags=frags.concat(contentFragments(latin1(bytes),page.dict));
+            });
+            return frags;
+          });
+      });
+      return Promise.all(pageJobs).then(function(pagesFrags){
+        var allRows=[], totalChars=0;
+        pagesFrags.forEach(function(frags){
+          frags=frags.filter(function(f){return f.text.trim()!=="";});
+          totalChars+=frags.reduce(function(s2,f){return s2+f.text.trim().length;},0);
+          frags.sort(function(a,b){return b.y-a.y||a.x-b.x;});
+          var lines=[];
+          frags.forEach(function(f){
+            var line=lines.filter(function(L){return Math.abs(L.y-f.y)<=Math.max(2,f.size*0.5);})[0];
+            if(!line){line={y:f.y,items:[]};lines.push(line);}
+            line.items.push(f);
+          });
+          lines.sort(function(a,b){return b.y-a.y;});
+          var pageLines=[];
+          /* x positions that start fragments on several lines = table columns */
+          var colStarts=[];
+          lines.forEach(function(line){
+            var seen={};
+            line.items.forEach(function(f){
+              var key=Math.round(f.x/2)*2;
+              if(seen[key])return; seen[key]=1;
+              var hit=colStarts.filter(function(c){return Math.abs(c.x-f.x)<=2;})[0];
+              if(hit)hit.n++; else colStarts.push({x:f.x,n:1});
+            });
+          });
+          colStarts=colStarts.filter(function(c){return c.n>=2;}).map(function(c){return c.x;});
+          function isColStart(x){return colStarts.some(function(c){return Math.abs(c-x)<=2;});}
+          lines.forEach(function(line){
+            line.items.sort(function(a,b){return a.x-b.x;});
+            var cells=[], cur="", curEnd=null, curX=0;
+            line.items.forEach(function(f){
+              var w=0;
+              for(var j=0;j<f.text.length;j++)w+=f.text.charCodeAt(j)>255?f.size:f.size*0.55;
+              if(curEnd!=null){
+                var gap=f.x-curEnd;
+                if(gap>f.size*0.7||(gap>f.size*0.12&&isColStart(f.x)&&isColStart(curX))){
+                  cells.push({x:curX,end:curEnd,text:cur.trim()});cur="";curX=f.x;}
+                else if(gap>f.size*0.25&&cur&&!/ $/.test(cur)&&!/^ /.test(f.text))cur+=" ";
+              }else curX=f.x;
+              cur+=f.text; curEnd=f.x+w;
+            });
+            if(cur.trim())cells.push({x:curX,end:curEnd,text:cur.trim()});
+            if(cells.length)pageLines.push({y:line.y,cells:cells});
+          });
+          /* grid timetable: weekday columns + period labels -> merge each band into one row */
+          var headerIdx=-1, headerCells=null;
+          pageLines.forEach(function(L,idx){
+            var wd=L.cells.filter(function(c){return /^(星期|周)[一二三四五六日天]$/.test(c.text);}).length;
+            if(wd>=3&&headerIdx<0){headerIdx=idx;headerCells=L.cells;}
+          });
+          var periodRe=/^(一二|三四|五六|七八|九十|十一十二|第?\d+\s*[-~—]\s*\d+|第?\d+)\s*节$/;
+          if(headerIdx>=0){
+            var colX=headerCells.map(function(c){return (c.x+c.end)/2;});
+            function colOf(cell){
+              var cx=(cell.x+cell.end)/2, best=0, bd=1e9;
+              colX.forEach(function(x,i){var d=Math.abs(x-cx);if(d<bd){bd=d;best=i;}});
+              return best;
+            }
+            var body=pageLines.slice(headerIdx+1);
+            var labelLines=body.filter(function(L){
+              return L.cells.some(function(c){return colOf(c)===0&&periodRe.test(c.text);});
+            });
+            if(labelLines.length){
+              allRows.push(headerCells.map(function(c){return c.text;}));
+              labelLines.forEach(function(labelLine){
+                var row=headerCells.map(function(){return "";});
+                body.filter(function(L){
+                  var nearest=labelLines.slice().sort(function(a,b){
+                    return Math.abs(a.y-L.y)-Math.abs(b.y-L.y);})[0];
+                  return nearest===labelLine;
+                }).forEach(function(L){
+                  L.cells.forEach(function(c){
+                    var ci=colOf(c);
+                    row[ci]=row[ci]?row[ci]+"\n"+c.text:c.text;
+                  });
+                });
+                allRows.push(row);
+              });
+              pageLines=pageLines.slice(0,headerIdx);
+            }
+          }
+          pageLines.forEach(function(L){
+            allRows.push(L.cells.map(function(c){return c.text;}));
+          });
+          allRows.push([]);
+        });
+        while(allRows.length&&!allRows[allRows.length-1].some(function(c){return c!=="";}))allRows.pop();
+        if(totalChars<10)
+          throw new Error("这个 PDF 是扫描图片，认不出文字，请用 Excel 或 Word 版");
+        return allRows;
+      });
+    });
+  });
+}
 function readFileRows(file){
   return file.arrayBuffer().then(function(buf){
     var name=file.name.toLowerCase();
     if(name.endsWith(".xlsx")) return parseXlsx(buf);
-    if(name.endsWith(".xls")) throw new Error("旧版 .xls 请在 Excel/WPS 里另存为 .xlsx 再上传");
+    if(name.endsWith(".xls")) return parseXls(buf);
+    if(name.endsWith(".docx")) return parseDocx(buf);
+    if(name.endsWith(".pdf")) return parsePdf(buf);
+    if(name.endsWith(".doc")) throw new Error("旧版 .doc 请在 Word/WPS 里另存为 .docx 再上传");
+    var head=new Uint8Array(buf);
+    if(head[0]===0x25&&head[1]===0x50&&head[2]===0x44&&head[3]===0x46) return parsePdf(buf);
+    if(head[0]===0xD0&&head[1]===0xCF) return parseXls(buf);
+    if(head[0]===0x50&&head[1]===0x4B)
+      return parseXlsx(buf).catch(function(){return parseDocx(buf);});
     return parseDelimited(decodeText(buf));
   });
 }
@@ -1219,14 +1954,166 @@ function buildXlsx(sheetName, header, rows, widths){
 
 /* ============ sheet / confirm ============ */
 function openSheet(html){$("#sheet").innerHTML='<div class="grab"></div>'+html;$("#sheetWrap").hidden=false;}
-function closeSheet(){$("#sheetWrap").hidden=true;pending=null;}
+function closeSheet(){$("#sheetWrap").hidden=true;pending=null;if(quiz.timer)clearInterval(quiz.timer);quiz.rolling=false;}
 $("#sheetWrap").addEventListener("click",function(e){if(e.target===this)closeSheet();});
+/* apple-design: sheet drag-to-dismiss, 1:1 tracking, interruptible, velocity handoff */
+(function(){
+  var wrap=$("#sheetWrap"),sheet=$("#sheet"),drag=null;
+  function reduced(){return matchMedia("(prefers-reduced-motion: reduce)").matches;}
+  sheet.addEventListener("pointerdown",function(e){
+    if(!e.target.closest(".grab"))return;
+    var m=new DOMMatrixReadOnly(getComputedStyle(sheet).transform);
+    drag={id:e.pointerId,y0:e.clientY,base:m.m42||0,dy:m.m42||0,hist:[{t:performance.now(),y:e.clientY}]};
+    sheet.style.transition="none";sheet.style.animation="none";
+    sheet.setPointerCapture(e.pointerId);e.preventDefault();
+  });
+  sheet.addEventListener("pointermove",function(e){
+    if(!drag||e.pointerId!==drag.id)return;
+    var raw=drag.base+(e.clientY-drag.y0);
+    drag.dy=raw<0?-(Math.abs(raw)*160/(160+Math.abs(raw)*0.55)):raw;
+    sheet.style.transform="translateY("+drag.dy+"px)";
+    drag.hist.push({t:performance.now(),y:e.clientY});
+    if(drag.hist.length>6)drag.hist.shift();
+  });
+  function end(e){
+    if(!drag||e.pointerId!==drag.id)return;
+    var h=drag.hist,v=0;
+    if(h.length>1){var a=h[0],b=h[h.length-1];if(b.t>a.t)v=(b.y-a.y)/(b.t-a.t)*1000;}
+    var dy=drag.dy;drag=null;
+    if(reduced()){sheet.style.transform="";if(dy>60)closeSheet();return;}
+    if(dy>110||v>550){
+      sheet.style.transition="transform .32s cubic-bezier(.32,.72,0,1)";
+      sheet.style.transform="translateY(105%)";
+      setTimeout(function(){closeSheet();sheet.style.transition="";sheet.style.transform="";sheet.style.animation="";},300);
+    }else{
+      sheet.style.transition="transform .38s cubic-bezier(.34,1.25,.64,1)";
+      sheet.style.transform="translateY(0)";
+      setTimeout(function(){sheet.style.transition="";sheet.style.transform="";sheet.style.animation="";},400);
+    }
+  }
+  sheet.addEventListener("pointerup",end);
+  sheet.addEventListener("pointercancel",end);
+})();
+
 var confirmCb=null;
 function confirmSheet(title, sub, okText, cb, danger){
   confirmCb=cb;
   openSheet('<h3>'+esc(title)+'</h3><p class="sheet-sub">'+esc(sub)+'</p>'+
     '<button class="btn'+(danger?" danger":"")+'" data-action="confirm-ok" type="button">'+esc(okText)+'</button>'+
     '<div style="height:10px"></div><button class="btn secondary" data-action="sheet-close" type="button">取消</button>');
+}
+
+
+/* ============ 课堂抽问（有名单就能抽） ============ */
+function quizEntryHtml(sub){
+  return '<div class="card" style="margin:0 0 14px"><button class="quiz-entry" data-action="open-quiz" type="button">'+
+    '<span class="qicon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></span>'+
+    '<span class="row-main"><span class="row-title" style="display:block">课堂抽问</span>'+
+    '<span class="row-sub" style="display:block">'+esc(sub||"按名单随机抽一名同学")+'</span></span>'+
+    '<span class="chev">›</span></button></div>';
+}
+function quizRecord(){ return quiz.recordKey ? state.records[quiz.recordKey] : null; }
+function quizDrawnIds(){
+  var rec=quizRecord();
+  if(rec){ if(!Array.isArray(rec.quizDrawn)) rec.quizDrawn=[]; return rec.quizDrawn; }
+  if(!quiz.rounds[quiz.classId]) quiz.rounds[quiz.classId]=[];
+  return quiz.rounds[quiz.classId];
+}
+function quizEligible(cls){
+  var rec=quizRecord();
+  return cls.students.filter(function(st){
+    if(!rec) return true;
+    var m=rec.marks[st.id];
+    return !(m && (m.att==="absent"||m.att==="leave")); /* 缺席/请假不抽 */
+  });
+}
+function quizPool(cls){
+  var eligible=quizEligible(cls);
+  if(!quiz.noRepeat) return eligible;
+  var drawn=quizDrawnIds();
+  return eligible.filter(function(st){return drawn.indexOf(st.id)<0;});
+}
+function openQuiz(classId, recordKey){
+  var cls=getClass(classId);
+  if(!cls || !cls.students.length){toast("先导入班级名单");return;}
+  quiz.classId=classId; quiz.recordKey=recordKey||""; quiz.drawnId=""; quiz.rolling=false;
+  renderQuizSheet();
+}
+function renderQuizSheet(){
+  var cls=getClass(quiz.classId); if(!cls) return;
+  var rec=quizRecord();
+  var eligible=quizEligible(cls), pool=quizPool(cls), drawn=quizDrawnIds();
+  var drawnCount=eligible.filter(function(st){return drawn.indexOf(st.id)>=0;}).length;
+  var st=cls.students.filter(function(x){return x.id===quiz.drawnId;})[0];
+  var answered=!!(rec&&st&&rec.marks[st.id]&&rec.marks[st.id].answered);
+  var exhausted=quiz.noRepeat && eligible.length>0 && pool.length===0 && !quiz.rolling;
+  var context=rec ? [cls.name,rec.course,dateLabel(rec.date)].filter(Boolean).join(" · ")
+                  : cls.name+" · 共 "+cls.students.length+" 人";
+  var html='<h3>课堂抽问</h3><p class="sheet-sub">'+esc(context)+'</p>';
+  html+='<div class="quiz-stage">';
+  if(quiz.rolling){
+    html+='<div class="quiz-name rolling" id="quizName">…</div><p class="quiz-meta">抽取中</p>';
+  }else if(st){
+    html+='<div class="quiz-name" id="quizName">'+esc(st.name)+'</div>'+
+      '<p class="quiz-meta">'+esc(st.no?("学号 "+st.no):"请这位同学回答")+'</p>';
+  }else if(exhausted){
+    html+='<div class="quiz-name" id="quizName" style="font-size:30px">本轮抽完了</div>'+
+      '<p class="quiz-meta">全班都抽过一遍了</p>';
+  }else{
+    html+='<div class="quiz-name" id="quizName" style="font-size:30px;color:var(--sub)">点下面开始抽</div>'+
+      '<p class="quiz-meta">按名单随机抽一名同学</p>';
+  }
+  html+='<p class="quiz-progress">'+(quiz.noRepeat
+      ? ("本轮已抽 "+drawnCount+" / "+eligible.length+(rec?" · 缺席、请假不抽":""))
+      : ("可抽 "+eligible.length+" 人"+(rec?" · 缺席、请假不抽":"")))+'</p>';
+  html+='</div>';
+  html+='<div class="quiz-toggle"><div><b>一轮不重复</b><span>抽过的同学本轮不再抽</span></div>'+
+    '<button class="switch'+(quiz.noRepeat?" on":"")+'" data-action="quiz-toggle-repeat" type="button" role="switch" aria-checked="'+quiz.noRepeat+'" aria-label="一轮不重复"></button></div>';
+  html+='<div class="quiz-actions">';
+  if(exhausted){
+    html+='<button class="btn quiz-main" data-action="quiz-reset" type="button">重新开始一轮</button>';
+  }else{
+    html+='<button class="btn quiz-main" data-action="quiz-draw" type="button"'+(quiz.rolling?" disabled":"")+'>'+
+      (quiz.rolling?"抽取中…":(st?"再抽一位":"开始抽问"))+'</button>';
+  }
+  if(rec && st && !quiz.rolling){
+    html+='<button class="btn'+(answered?" quiz-done":" secondary")+'" data-action="quiz-answer" type="button">'+
+      (answered?"已记回答问题 ✓（再点取消）":"记为回答问题")+'</button>';
+  }else if(!rec && st && !quiz.rolling){
+    html+='<p class="section-note" style="text-align:center;margin:2px 0 0">进一节课的课中抽问，抽中可直接记回答问题。</p>';
+  }
+  html+='<div class="btn-row">'+
+    (drawnCount&&!exhausted?'<button class="btn secondary" data-action="quiz-reset" type="button">重置本轮</button>':'')+
+    '<button class="btn secondary" data-action="sheet-close" type="button">关闭</button></div>';
+  html+='</div>';
+  openSheet(html);
+}
+function drawQuiz(){
+  var cls=getClass(quiz.classId); if(!cls||quiz.rolling) return;
+  var pool=quizPool(cls);
+  if(!pool.length){renderQuizSheet();return;}
+  /* 不重复关时也尽量不连抽同一人 */
+  if(!quiz.noRepeat && pool.length>1 && quiz.drawnId)
+    pool=pool.filter(function(st){return st.id!==quiz.drawnId;});
+  var pick=pool[Math.floor(Math.random()*pool.length)];
+  function settle(){
+    quiz.rolling=false; quiz.drawnId=pick.id;
+    var drawn=quizDrawnIds();
+    if(drawn.indexOf(pick.id)<0) drawn.push(pick.id);
+    if(quizRecord()) save();
+    renderQuizSheet();
+  }
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches || pool.length===1){settle();return;}
+  quiz.rolling=true; quiz.drawnId=""; renderQuizSheet();
+  var names=quizEligible(cls), ticks=0;
+  clearInterval(quiz.timer);
+  quiz.timer=setInterval(function(){
+    ticks++;
+    var el=$("#quizName");
+    if(!el){clearInterval(quiz.timer);quiz.rolling=false;return;}
+    el.textContent=names[Math.floor(Math.random()*names.length)].name;
+    if(ticks>=12){clearInterval(quiz.timer);settle();}
+  },70);
 }
 
 /* ============ render: today ============ */
@@ -1284,6 +2171,7 @@ function renderToday(){
     var cls=getClass(wiz.classId);
     html+='<button class="backbtn" data-action="wiz-back" type="button">‹ 选择班级</button>';
     html+='<div class="section-title" style="margin-top:4px">'+esc(cls?cls.name:"")+' · 选择课程</div>';
+    if(cls && cls.students.length) html+=quizEntryHtml("按名单随机抽一名同学回答");
     var courses=coursesForClass(cls);
     if(courses.length){
       html+='<div class="card">';
@@ -1302,6 +2190,7 @@ function renderToday(){
     var cls2=getClass(wiz.classId);
     html+='<button class="backbtn" data-action="wiz-back" type="button">‹ 选择课程</button>';
     html+='<div class="section-title" style="margin-top:4px">'+esc(cls2?cls2.name:"")+' · '+esc(wiz.course)+'</div>';
+    html+=quizEntryHtml("按名单随机抽一名同学回答");
     html+='<div class="section-title" style="font-size:17px">单节课记录</div>';
     var occs=occFor(cls2,wiz.course);
     if(occs.length){
@@ -1396,6 +2285,7 @@ function renderRecord(){
     return '<button type="button" data-action="phase" data-phase="'+i+'" class="'+(wiz.phase===i?"on":"")+'">'+n+'</button>';
   }).join("")+'</div>';
   html+='<div class="summary-bar" id="summaryBar">'+summaryHtml()+'</div>';
+  html+=quizEntryHtml(wiz.phase===1?"抽中后可直接记回答问题":"按名单随机抽一名同学回答");
   html+='<div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'+
     '<input id="stuSearch" type="search" placeholder="搜姓名或学号" value="'+esc(wiz.search)+'"></div>';
   html+='<div class="card" id="stuList">'+studentRowsHtml()+'</div>';
@@ -1420,15 +2310,15 @@ function refreshRecordList(){
 
 /* ============ render: import ============ */
 function renderImport(){
-  var html='<h1 class="largetitle">导入</h1>';
+  var html='<p style="font-size:12px;font-weight:700;letter-spacing:.22em;color:var(--blue);margin:34px 0 0">HOLINOTA</p>';
 
   /* 1 timetable */
-  html+='<div class="step-head"><span class="step-num">1</span><h2>导入本学期课表</h2></div>';
+  html+='<div class="step-head" style="margin-top:18px"><span class="step-num">1</span><h2>导入本学期课表</h2></div>';
   html+='<div class="card card-pad">';
   html+='<div class="field"><label for="firstMonday">第一周的周一是几月几号</label><p class="section-note">选开学第一周任意一天，会自动对齐到周一。</p>'+
     '<input class="input" type="date" id="firstMonday" aria-label="第一周的周一" value="'+esc(state.firstMonday)+'"></div>';
   html+='<button class="btn" data-action="upload-timetable" type="button">上传课表文件</button>';
-  html+='<p class="section-note" style="margin:10px 0 0">支持 Excel（.xlsx）、CSV、TXT 文件，课表里写三四节、五六节这种节次栏也能认</p>';
+  html+='<p class="section-note" style="margin:10px 0 0">支持 Excel、Word、PDF、CSV、TXT 文件，课表里写三四节、五六节这种节次栏也能认</p>';
   if(state.lessons.length){
     html+='<div style="margin-top:14px;border-top:.5px solid var(--sep);padding-top:6px">';
     html+='<div class="list-item" style="padding-left:0;padding-right:0"><div class="row-main">'+
@@ -1454,7 +2344,7 @@ function renderImport(){
   html+='<div class="field"><label for="rosterClassName">班级名（可不填）</label>'+
     '<input class="input" id="rosterClassName" placeholder="如：一班"></div>';
   html+='<button class="btn" data-action="upload-roster" type="button">上传名单文件</button>';
-  html+='<p class="section-note" style="margin:10px 0 0">支持 Excel（.xlsx）、CSV、TXT 文件，一次传一个班</p>';
+  html+='<p class="section-note" style="margin:10px 0 0">支持 Excel、Word、PDF、CSV、TXT 文件，一次传一个班</p>';
   if(state.classes.length){
     html+='<div style="margin-top:8px">';
     state.classes.forEach(function(c){
@@ -1743,7 +2633,7 @@ function renderSchedule(){
     '<button class="btn" data-action="download-stat" type="button"'+(summary.length?"":" disabled")+'>下载课时统计 Excel</button>'+
     '<div style="height:10px"></div>'+
     '<button class="btn secondary" data-action="upload-template" type="button">上传课时统计模板，填好下载</button>'+
-    '<p class="section-note" style="margin:10px 0 0">模板支持 Excel（.xlsx）文件，表里有课程和课时两列就行。</p>';
+    '<p class="section-note" style="margin:10px 0 0">模板支持 Excel（.xlsx、.xls）文件，表里有课程和课时两列就行。</p>';
   if(templateFile){
     html+='<p class="section-note" style="margin:8px 0 0">已选模板：'+esc(templateFile.name)+'</p>'+
       '<div style="height:8px"></div><button class="btn secondary" data-action="fill-template" type="button"'+
@@ -1765,13 +2655,9 @@ function renderSchedule(){
   if(fd) fd.addEventListener("change",function(){if(this.value)statFromDate=this.value;renderSchedule();});
   if(td) td.addEventListener("change",function(){if(this.value)statToDate=this.value;renderSchedule();});
 }
-/* fill an uploaded .xlsx template in place, keeping its own layout/styles */
-function fillTemplateXlsx(buf, summary){
-  return Promise.all([unzip(buf), parseXlsx(buf)]).then(function(res){
-    var files=res[0], rows=res[1];
-    var sheetName=Object.keys(files).filter(function(k){return /^xl\/worksheets\/sheet\d+\.xml$/.test(k);}).sort()[0];
-    if(!sheetName) throw new Error("模板里没有工作表");
-    var headerIdx=-1, col={course:-1,className:-1,hours:-1,times:-1};
+/* fill an uploaded template: .xlsx in place (layout/styles kept);
+   .xls is read, filled, and handed back as .xlsx with the same rows/columns */
+function templateWrites(rows, summary){    var headerIdx=-1, col={course:-1,className:-1,hours:-1,times:-1};
     for(var i=0;i<Math.min(rows.length,15);i++){
       var c={course:-1,className:-1,hours:-1,times:-1};
       (rows[i]||[]).forEach(function(cell,idx){
@@ -1811,6 +2697,56 @@ function fillTemplateXlsx(buf, summary){
       if(col.times>=0) writes.push({row:nextRow,col:col.times,value:sm.times});
       nextRow++;
     });
+    return writes;
+}
+function buildXlsxFromRows(rows){
+  var maxCol=0;
+  rows.forEach(function(r){maxCol=Math.max(maxCol,(r||[]).length);});
+  var widths=[];
+  for(var c=0;c<maxCol;c++){
+    var w=10;
+    rows.forEach(function(r){var v=String((r||[])[c]||""); w=Math.max(w,Math.min(36,v.length*2+2));});
+    widths.push(w);
+  }
+  var sheetRows=rows.map(function(row,r){
+    return '<row r="'+(r+1)+'">'+(row||[]).map(function(v,c){
+      if(v===""||v==null) return "";
+      var ref=colLetter(c)+(r+1);
+      return typeof v==="number"
+        ? '<c r="'+ref+'"><v>'+v+'</v></c>'
+        : '<c r="'+ref+'" t="inlineStr"><is><t>'+xmlEsc(v)+'</t></is></c>';
+    }).join("")+'</row>';
+  });
+  var cols=widths.map(function(w,i){return '<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>';}).join("");
+  var sheet='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+
+    '<cols>'+cols+'</cols><sheetData>'+sheetRows.join("")+'</sheetData></worksheet>';
+  return zipStore([
+    {name:"[Content_Types].xml",data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>'},
+    {name:"_rels/.rels",data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+    {name:"xl/workbook.xml",data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="课时统计" sheetId="1" r:id="rId1"/></sheets></workbook>'},
+    {name:"xl/_rels/workbook.xml.rels",data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'},
+    {name:"xl/worksheets/sheet1.xml",data:sheet}
+  ]);
+}
+function fillTemplateXlsx(buf, summary){
+  var head=new Uint8Array(buf);
+  if(!(head[0]===0x50&&head[1]===0x4B)){
+    return parseXls(buf).then(function(rows){
+      var writes=templateWrites(rows,summary);
+      writes.forEach(function(w){
+        while(rows.length<=w.row) rows.push([]);
+        rows[w.row][w.col]=w.value;
+      });
+      rows.forEach(function(r){for(var i=0;i<r.length;i++) if(r[i]==null)r[i]="";});
+      return buildXlsxFromRows(rows);
+    });
+  }
+  return Promise.all([unzip(buf), parseXlsx(buf)]).then(function(res){
+    var files=res[0], rows=res[1];
+    var sheetName=Object.keys(files).filter(function(k){return /^xl\/worksheets\/sheet\d+\.xml$/.test(k);}).sort()[0];
+    if(!sheetName) throw new Error("模板里没有工作表");
+    var writes=templateWrites(rows,summary);
     var xml=xmlText(files[sheetName]);
     function setCell(xml,row,colIdx,value){
       var ref=colLetter(colIdx)+(row+1);
@@ -1965,8 +2901,8 @@ function pickFile(mode){
   var input=$("#fileInput");
   input.value="";
   input.accept = mode==="backup" ? ".json,application/json"
-    : mode==="template" ? ".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-    : ".xlsx,.csv,.txt,.tsv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,text/plain";
+    : mode==="template" ? ".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
+    : ".xlsx,.xls,.docx,.pdf,.csv,.txt,.tsv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf,text/csv,text/plain";
   input.click();
 }
 $("#fileInput").addEventListener("change",function(){
@@ -1985,7 +2921,7 @@ $("#fileInput").addEventListener("change",function(){
     return;
   }
   if(fileMode==="template"){
-    if(!file.name.toLowerCase().endsWith(".xlsx")){toast("模板请用 Excel（.xlsx）文件");return;}
+    if(!/\.xlsx?$/.test(file.name.toLowerCase())){toast("模板请用 Excel（.xlsx、.xls）文件");return;}
     file.arrayBuffer().then(function(buf){
       templateFile={name:file.name,buf:buf};
       renderSchedule(); toast("模板已选好");
@@ -2064,6 +3000,25 @@ document.addEventListener("click",function(e){
   if(action==="record-done"){
     wiz.step=0;render();window.scrollTo(0,0);toast("记好了，已保存");return;
   }
+  if(action==="open-quiz"){
+    /* 在单节课记录里抽：带课次，抽中可记回答；只选了班级/课程：按名单抽 */
+    openQuiz(wiz.classId, wiz.step===3?wiz.recordKey:""); return;
+  }
+  if(action==="quiz-draw"){drawQuiz();return;}
+  if(action==="quiz-toggle-repeat"){quiz.noRepeat=!quiz.noRepeat;renderQuizSheet();return;}
+  if(action==="quiz-reset"){
+    var drawnIds=quizDrawnIds(); drawnIds.length=0; quiz.drawnId="";
+    if(quizRecord()) save();
+    renderQuizSheet(); toast("新一轮开始"); return;
+  }
+  if(action==="quiz-answer"){
+    var qrec=quizRecord(); if(!qrec||!quiz.drawnId)return;
+    var qm=qrec.marks[quiz.drawnId]||(qrec.marks[quiz.drawnId]={});
+    qm.answered=!qm.answered;
+    if(!qm.att&&!qm.answered&&!qm.serious) delete qrec.marks[quiz.drawnId];
+    save(); refreshRecordList(); renderQuizSheet();
+    toast(qm.answered?"已记回答问题":"已取消回答记录"); return;
+  }
   if(action==="mark-att"||action==="mark-answer"||action==="mark-serious"){
     var rec=currentRecord(); if(!rec)return;
     var stu=btn.dataset.stu;
@@ -2095,7 +3050,7 @@ document.addEventListener("click",function(e){
     var summary2=statSummary();
     if(!summary2.length){toast("这个时间段没有课");return;}
     fillTemplateXlsx(templateFile.buf,summary2).then(function(blob){
-      download(templateFile.name.replace(/\.xlsx$/i,"")+"-已填课时.xlsx",blob);
+      download(templateFile.name.replace(/\.xlsx?$/i,"")+"-已填课时.xlsx",blob);
       toast("模板已填好");
     }).catch(function(e){toast(e.message||"模板填不了");});
     return;
