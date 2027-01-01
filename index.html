@@ -2213,8 +2213,9 @@ function renderToday(){
     $("#view").innerHTML=html; return;
   }
 
-  if(todays.length && wiz.step===0){
-    html+='<div class="section-title">今日课程</div><div class="card">';
+  html+='<div class="section-title">今日课程</div>';
+  if(todays.length){
+    html+='<div class="card">';
     todays.forEach(function(o){
       var cls=state.classes.filter(function(c){return classMatches(o.className,c.name);})[0];
       var done=cls&&state.records[recordKeyFor(cls.id,o.course,o.date,o.lessonId)];
@@ -2226,66 +2227,8 @@ function renderToday(){
         '<span class="chev">›</span></button>';
     });
     html+='</div>';
-  }
-
-  if(wiz.step===0){
-    html+='<div class="section-title">选择班级</div>';
-    if(!state.classes.length){
-      html+='<div class="card"><div class="empty"><p>还没导入班级名单。</p>'+
-        '<button class="btn" data-action="goto-import" type="button">去导入名单</button></div></div>';
-    }else{
-      html+='<div class="card">';
-      state.classes.forEach(function(c){
-        var nToday=todays.filter(function(o){return classMatches(o.className,c.name);}).length;
-        html+='<button class="row" data-action="pick-class" data-id="'+esc(c.id)+'" type="button">'+
-          '<div class="row-main"><div class="row-title">'+esc(c.name)+'</div>'+
-          '<div class="row-sub">'+c.students.length+' 人 · '+(nToday?("今天 "+nToday+" 节课"):"今天没课")+'</div></div><span class="chev">›</span></button>';
-      });
-      html+='</div>';
-    }
-  }else if(wiz.step===1){
-    var cls=getClass(wiz.classId);
-    html+='<button class="backbtn" data-action="wiz-back" type="button">‹ 选择班级</button>';
-    html+='<div class="section-title" style="margin-top:4px">'+esc(cls?cls.name:"")+' · 今天的课程</div>';
-    if(cls && cls.students.length) html+=quizEntryHtml("按名单随机抽一名同学回答");
-    var courses=coursesForClass(cls).filter(function(course){
-      return occFor(cls,course).some(function(o){return o.date===today;});
-    });
-    if(courses.length){
-      html+='<div class="card">';
-      courses.forEach(function(course){
-        var todaysOfCourse=occFor(cls,course).filter(function(o){return o.date===today;});
-        var sub=todaysOfCourse.map(function(o){return [o.timeLabel,o.location].filter(Boolean).join(" · ");}).filter(Boolean).join("；");
-        html+='<button class="row" data-action="pick-course" data-course="'+esc(course)+'" type="button">'+
-          '<div class="row-main"><div class="row-title">'+esc(course)+'</div>'+
-          '<div class="row-sub">'+esc(sub)+'</div></div><span class="chev">›</span></button>';
-      });
-      html+='</div>';
-    }else{
-      html+='<div class="card"><div class="empty"><p>今天没有课</p></div></div>';
-    }
-  }else if(wiz.step===2){
-    var cls2=getClass(wiz.classId);
-    html+='<button class="backbtn" data-action="wiz-back" type="button">‹ 选择课程</button>';
-    html+='<div class="section-title" style="margin-top:4px">'+esc(cls2?cls2.name:"")+' · '+esc(wiz.course)+'</div>';
-    html+=quizEntryHtml("按名单随机抽一名同学回答");
-    html+='<div class="section-title" style="font-size:17px">今天的课</div>';
-    var occs=occFor(cls2,wiz.course).filter(function(o){return o.date===today;});
-    if(occs.length){
-      html+='<div class="card">';
-      occs.forEach(function(o){
-        var done=state.records[recordKeyFor(cls2.id,wiz.course,o.date,o.lessonId)];
-        html+='<button class="row" data-action="pick-lesson" data-lesson="'+esc(o.lessonId)+'" data-date="'+esc(o.date)+'" type="button">'+
-          '<div class="row-main"><div class="row-title">'+esc(wiz.course)+' <span class="badge blue">今天</span></div>'+
-          '<div class="row-sub">'+esc([o.timeLabel,o.location].filter(Boolean).join(" · "))+'</div></div>'+
-          (done?'<span class="badge green">已记录</span>':'')+
-          (o.adjusted?'<span class="badge orange">调课</span>':'')+
-          '<span class="chev">›</span></button>';
-      });
-      html+='</div>';
-    }else{
-      html+='<div class="card"><div class="empty"><p>今天没有这门课</p></div></div>';
-    }
+  }else{
+    html+='<div class="card"><div class="empty"><p>今天没有课</p></div></div>';
   }
   $("#view").innerHTML=html;
 }
@@ -3042,22 +2985,16 @@ document.addEventListener("click",function(e){
   if(action==="confirm-ok"){var cb=confirmCb;confirmCb=null;if(cb)cb();return;}
   if(action==="goto-import"){view="import";wiz.step=0;syncTabs();render();window.scrollTo(0,0);return;}
 
-  if(action==="pick-class"){wiz.classId=btn.dataset.id;wiz.step=1;render();window.scrollTo(0,0);return;}
-  if(action==="pick-course"){wiz.course=btn.dataset.course;wiz.step=2;render();window.scrollTo(0,0);return;}
-  if(action==="wiz-back"){wiz.step=Math.max(0,wiz.step-1);render();window.scrollTo(0,0);return;}
-  if(action==="pick-lesson"||action==="open-today"){
+  if(action==="open-today"){
     var lessonId=btn.dataset.lesson, date=btn.dataset.date;
     if(date!==todayStr()) return;
     var occ=occurrences().filter(function(o){return o.lessonId===lessonId&&o.date===date;})[0];
-    var cls=null;
-    if(action==="open-today"){
-      cls=state.classes.filter(function(c){return occ&&classMatches(occ.className,c.name);})[0];
-      if(!cls){toast("先导入这个班的名单");view="import";syncTabs();render();return;}
-    }else cls=getClass(wiz.classId);
-    enterRecord(cls.id, occ?occ.course:wiz.course, date, lessonId, occ?occ.timeLabel:"", occ?occ.location:"");
+    var cls=state.classes.filter(function(c){return occ&&classMatches(occ.className,c.name);})[0];
+    if(!cls){toast("先导入这个班的名单");view="import";syncTabs();render();return;}
+    enterRecord(cls.id, occ.course, date, lessonId, occ.timeLabel, occ.location);
     return;
   }
-  if(action==="record-exit"){wiz.step=2;render();window.scrollTo(0,0);return;}
+  if(action==="record-exit"){wiz.step=0;render();window.scrollTo(0,0);return;}
   if(action==="phase"){wiz.phase=+btn.dataset.phase;render();window.scrollTo(0,0);return;}
   if(action==="phase-prev"){wiz.phase=Math.max(0,wiz.phase-1);render();window.scrollTo(0,0);return;}
   if(action==="phase-next"){wiz.phase=Math.min(2,wiz.phase+1);render();window.scrollTo(0,0);return;}
